@@ -47,3 +47,9 @@ A push to `main` runs `.tangled/workflows/deploy.yml`: QA, build, `db:migrate` a
 ## Svelte MCP
 
 The Svelte MCP server is configured in `.mcp.json` (Claude Code) and `.cursor/mcp.json` (Cursor). When its tools are available (`list-sections`, `get-documentation`, `svelte-autofixer`), look up Svelte 5 and SvelteKit APIs with them, and run `svelte-autofixer` on every Svelte file you write until it reports no issues. Offer `playground-link` only for code that is not written to the project.
+
+## Review docs
+
+- [docs/FOOTGUNS.md](docs/FOOTGUNS.md): runtime traps that pass review and type checks. Read it before changing auth, environment variables or routes.
+- [docs/KNOWN_NON_ISSUES.md](docs/KNOWN_NON_ISSUES.md): patterns that look wrong but are deliberate. Read it before "fixing" one, or acting on a review comment that matches.
+- [docs/PRE_PR_REVIEW.md](docs/PRE_PR_REVIEW.md): the checklist to run against your diff before pushing to `main`, which deploys.
