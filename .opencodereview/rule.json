@@ -1,0 +1,75 @@
+{
+	"exclude": ["LICENSE", "pnpm-lock.yaml", "drizzle/meta/**", "static/**/*.svg"],
+	"rules": [
+		{
+			"path": "src/lib/server/auth/**",
+			"rule": "Read the 'Auth' section of docs/KNOWN_NON_ISSUES.md and, in docs/FOOTGUNS.md, the entries on redirect() and error(), localhost and COOKIE_SECRET first. Check that redirect() and error() are not called inside a try whose catch would swallow them, that redirects to another site pass { external: true }, that routes under /calculate stay behind the session check in src/hooks.server.ts, and that nothing logs tokens, cookies or private keys.",
+			"merge_system_rule": true
+		},
+		{
+			"path": "src/routes/oauth/**",
+			"rule": "Read the 'Auth' section of docs/KNOWN_NON_ISSUES.md and, in docs/FOOTGUNS.md, the entries on redirect() and error(), localhost and COOKIE_SECRET first. Check that redirect() and error() are not called inside a try whose catch would swallow them, that redirects to another site pass { external: true }, that routes under /calculate stay behind the session check in src/hooks.server.ts, and that nothing logs tokens, cookies or private keys.",
+			"merge_system_rule": true
+		},
+		{
+			"path": "src/hooks.server.ts",
+			"rule": "Read the 'Auth' section of docs/KNOWN_NON_ISSUES.md and, in docs/FOOTGUNS.md, the entries on redirect() and error(), localhost and COOKIE_SECRET first. Check that redirect() and error() are not called inside a try whose catch would swallow them, that redirects to another site pass { external: true }, that routes under /calculate stay behind the session check in src/hooks.server.ts, and that nothing logs tokens, cookies or private keys.",
+			"merge_system_rule": true
+		},
+		{
+			"path": "src/routes/+page.server.ts",
+			"rule": "Read the 'Auth' section of docs/KNOWN_NON_ISSUES.md and, in docs/FOOTGUNS.md, the entries on redirect() and error(), localhost and COOKIE_SECRET first. Check that redirect() and error() are not called inside a try whose catch would swallow them, that redirects to another site pass { external: true }, that routes under /calculate stay behind the session check in src/hooks.server.ts, and that nothing logs tokens, cookies or private keys.",
+			"merge_system_rule": true
+		},
+		{
+			"path": "src/lib/server/calculateWrapped.ts",
+			"rule": "Read the 'When the diff touches the Wrapped data' section of docs/PRE_PR_REVIEW.md and the 'Wrapped data' section of docs/KNOWN_NON_ISSUES.md first. Check that a new Wrapped field is read as optional wherever it is used, since Wrappeds saved before the change lack it; that a new slide hides through its show flag when its data is missing; and that a year change updates both YEAR in src/lib/server/constants.ts and the literal 2025 in routes, redirects and og:image URLs.",
+			"merge_system_rule": true
+		},
+		{
+			"path": "src/lib/server/domain/**",
+			"rule": "Read the 'When the diff touches the Wrapped data' section of docs/PRE_PR_REVIEW.md and the 'Wrapped data' section of docs/KNOWN_NON_ISSUES.md first. Check that a new Wrapped field is read as optional wherever it is used, since Wrappeds saved before the change lack it; that a new slide hides through its show flag when its data is missing; and that a year change updates both YEAR in src/lib/server/constants.ts and the literal 2025 in routes, redirects and og:image URLs.",
+			"merge_system_rule": true
+		},
+		{
+			"path": "src/lib/components/slides/**",
+			"rule": "Read the 'When the diff touches the Wrapped data' section of docs/PRE_PR_REVIEW.md and the 'Wrapped data' section of docs/KNOWN_NON_ISSUES.md first. Check that a new Wrapped field is read as optional wherever it is used, since Wrappeds saved before the change lack it; that a new slide hides through its show flag when its data is missing; and that a year change updates both YEAR in src/lib/server/constants.ts and the literal 2025 in routes, redirects and og:image URLs.",
+			"merge_system_rule": true
+		},
+		{
+			"path": "src/routes/2025/**",
+			"rule": "Read the 'When the diff touches the Wrapped data' section of docs/PRE_PR_REVIEW.md and the 'Wrapped data' section of docs/KNOWN_NON_ISSUES.md first. Check that a new Wrapped field is read as optional wherever it is used, since Wrappeds saved before the change lack it; that a new slide hides through its show flag when its data is missing; and that a year change updates both YEAR in src/lib/server/constants.ts and the literal 2025 in routes, redirects and og:image URLs.",
+			"merge_system_rule": true
+		},
+		{
+			"path": "src/routes/api/calculate/**",
+			"rule": "Read the 'When the diff touches the Wrapped data' section of docs/PRE_PR_REVIEW.md and the 'Wrapped data' section of docs/KNOWN_NON_ISSUES.md first. Check that a new Wrapped field is read as optional wherever it is used, since Wrappeds saved before the change lack it; that a new slide hides through its show flag when its data is missing; and that a year change updates both YEAR in src/lib/server/constants.ts and the literal 2025 in routes, redirects and og:image URLs.",
+			"merge_system_rule": true
+		},
+		{
+			"path": "src/lib/server/db/**",
+			"rule": "Read the 'When the diff touches the database' section of docs/PRE_PR_REVIEW.md first. Check that server code reaches the database only through a repository interface in src/lib/server/domain/, that a change to src/lib/server/db/schema.ts ships with its generated migration in drizzle/, and that the migration's SQL is safe to run against production data, since CI applies it before deploying.",
+			"merge_system_rule": true
+		},
+		{
+			"path": "drizzle/*.sql",
+			"rule": "Read the 'When the diff touches the database' section of docs/PRE_PR_REVIEW.md first. Check that server code reaches the database only through a repository interface in src/lib/server/domain/, that a change to src/lib/server/db/schema.ts ships with its generated migration in drizzle/, and that the migration's SQL is safe to run against production data, since CI applies it before deploying.",
+			"merge_system_rule": true
+		},
+		{
+			"path": "src/env.ts",
+			"rule": "Read the 'When the diff touches environment variables' section of docs/PRE_PR_REVIEW.md and the docs/FOOTGUNS.md entry on missing static variables first. Check that every variable the code imports is declared in src/env.ts, that a new or renamed variable is also in .env.example and in the Tangled workflow or noted as a secret, and that no secret value is committed.",
+			"merge_system_rule": true
+		},
+		{
+			"path": ".tangled/workflows/**",
+			"rule": "Read the 'When the diff touches environment variables' section of docs/PRE_PR_REVIEW.md and the docs/FOOTGUNS.md entry on missing static variables first. Check that every variable the code imports is declared in src/env.ts, that a new or renamed variable is also in .env.example and in the Tangled workflow or noted as a secret, and that no secret value is committed.",
+			"merge_system_rule": true
+		},
+		{
+			"path": ".env.example",
+			"rule": "Read the 'When the diff touches environment variables' section of docs/PRE_PR_REVIEW.md and the docs/FOOTGUNS.md entry on missing static variables first. Check that every variable the code imports is declared in src/env.ts, that a new or renamed variable is also in .env.example and in the Tangled workflow or noted as a secret, and that no secret value is committed.",
+			"merge_system_rule": true
+		}
+	]
+}
