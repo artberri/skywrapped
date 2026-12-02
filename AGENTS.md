@@ -1,185 +1,49 @@
 # AGENTS.md
 
-This file provides guidance to LLM agents when working with code in this repository.
+This file provides guidance to coding agents working in this repository.
 
-## Project Overview
+Sky Wrapped is a year-in-review app for Bluesky users: a SvelteKit (Svelte 5) app in TypeScript with Tailwind CSS, a Turso (LibSQL) database through Drizzle ORM, ATProto OAuth sign-in, and Netlify hosting. Packages are managed with pnpm; `proto install` pins Node and pnpm from `.prototools`.
 
-Sky Wrapped is a SvelteKit app which uses PNPM to manage packages. It's a personalized year-in-review application for Bluesky users that generates beautiful, shareable summaries of Bluesky activity throughout the year.
+This is SvelteKit 3, which differs from the SvelteKit 2 most examples show: configuration lives in the `sveltekit()` plugin in `vite.config.ts`, `src/lib` is imported as `#lib/<path>` with the file extension, and environment variables are declared in `src/env.ts` and imported from `$app/env/private` or `$app/env/public`. A variable missing from `src/env.ts` cannot be imported, and the `static` ones must be set at build time.
 
-### Tech Stack
+## Setup and running
 
-- **Framework**: SvelteKit with Svelte 5
-- **Language**: TypeScript
-- **Styling**: Tailwind CSS
-- **Database**: Turso (LibSQL) with Drizzle ORM
-- **Authentication**: ATProto OAuth
-- **Deployment**: Netlify
-- **Package Manager**: PNPM
+1. `proto install && pnpm install`
+2. Create `.env` from `.env.example`. `node bin/gen-jwk` generates the `PRIVATE_KEYS` that production OAuth needs.
+3. `pnpm run db:start` starts a local Turso database (needs the Turso CLI); then `pnpm run db:migrate`.
+4. `pnpm run local` runs the database and the dev server together.
 
-## Setup and Development Environment
+Open the app at `http://127.0.0.1:5173`, never `localhost`: Bluesky OAuth fails on `localhost`.
 
-### Prerequisites
+## Checks
 
-Install **proto** (https://moonrepo.dev/proto) to synchronize all related tools (Node.js, Yarn, Terraform, etc.):
+There is no test suite. `pnpm run qa` (SvelteKit sync, `svelte-check`, type-aware oxlint) is the check to pass before finishing, and it is what CI runs on pull requests. The pre-commit hook formats staged files with Prettier.
 
-Run:
+## How a Wrapped is built
 
-```sh
-proto install
-pnpm install
-```
+1. `src/hooks.server.ts` creates one `AppContext` (`src/lib/server/context.ts`) and puts it on `locals.ctx` for every request. Routes under `/calculate` also need an ATProto OAuth session; the hook puts its `Agent` on `locals.agent` or redirects to `/`.
+2. `/calculate` opens a Server-Sent Events stream from `src/routes/api/calculate/+server.ts`. It fetches the user's feed, profile, followers, follows, likes and bookmarks through `BlueskyClient`, sending one progress event per step, then passes them to `calculateWrapped` (`src/lib/server/calculateWrapped.ts`), a pure function that returns the `Wrapped` domain object.
+3. The `Wrapped` is saved as one JSON column in the `wrapped` table, keyed by DID and year, with a unique index on handle and year. A stored Wrapped younger than 24 hours is reused instead of being recalculated.
+4. `/2025/[handle]` loads it by handle and shows the slides; `/2025/[handle]/og.png` renders the share image from the same data.
 
-### Environment Setup
+Server code reaches the database only through repository interfaces in `src/lib/server/domain/`, implemented in `src/lib/server/db/` and wired up in `AppContext`.
 
-1. Create a `.env` file based on `.env.example`
-2. Generate JWK keys for production OAuth: `node bin/gen-jwk`
-3. Start local database: `pnpm run db:start`
-4. Run migrations: `pnpm run db:migrate`
+To add a stat, change it end to end: the `Wrapped` interface (`src/lib/server/domain/wrapped.ts`), `calculateWrapped`, then a slide in `src/lib/components/slides/` registered in the `allSlides` list of `src/routes/2025/[handle]/+page.svelte`, whose `show` flag hides the slide when there is no data for it. The data is stored as JSON, so a new field needs no migration, but Wrappeds saved before the change lack it until they are recalculated: read it as optional.
 
-### Development Commands
+The year lives in two places: `YEAR` in `src/lib/server/constants.ts`, and the literal `2025` in the route folder `src/routes/2025/`, the redirect in `src/routes/calculate/+page.svelte` and the og:image URLs. Change both when moving to a new year.
 
-- `pnpm run local` - Start both database and development server concurrently
-- `pnpm run dev` - Start development server only
-- `pnpm run db:start` - Start local Turso database
-- `pnpm run db:studio` - Open Drizzle Studio for database management
-- `pnpm run db:push` - Push schema changes to database
-- `pnpm run db:generate` - Generate migration files
-- `pnpm run db:migrate` - Run database migrations
+## Database schema changes
 
-**Important**: The development server should be accessed at `http://127.0.0.1:5173` (not `localhost`) because authentication against Bluesky will not work otherwise.
+1. Edit `src/lib/server/db/schema.ts`.
+2. `pnpm run db:generate --name=<short_name>`, then review the SQL it writes to `drizzle/`.
+3. `pnpm run db:migrate`.
 
-## Code Quality and Formatting
-
-### Linting
-
-- Uses **oxlint** with type-aware checking
-- Run linting: `pnpm run lint` or `pnpm run qa:lint`
-- Configuration: `.oxlintrc.json`
-
-### Formatting
-
-- Uses **Prettier** for code formatting
-- Run formatting: `pnpm run format`
-- Configuration: `prettier.config.js`
-- Uses **oxfmt** for additional formatting (configured in `.oxfmtrc.json`)
-
-### Type Checking
-
-- Uses **svelte-check** for Svelte-specific type checking
-- Run type checking: `pnpm run check` or `pnpm run qa:svelte`
-- Configuration: `tsconfig.json`
-
-### Quality Assurance
-
-Run all QA checks:
-
-```sh
-pnpm run qa
-```
-
-This runs:
-
-- SvelteKit sync
-- Svelte type checking
-- Linting
-
-## Project Structure
-
-### Key Directories
-
-- `src/lib/components/` - Reusable Svelte components
-- `src/lib/components/slides/` - Slide components for the wrapped presentation
-- `src/lib/server/` - Server-side code
-  - `auth/` - Authentication logic (ATProto OAuth)
-  - `db/` - Database schema and repository implementations
-  - `domain/` - Domain models and interfaces
-- `src/routes/` - SvelteKit routes
-- `drizzle/` - Database migration files
-
-### Important Patterns
-
-- **Domain-Driven Design**: Domain models are defined in `src/lib/server/domain/`
-- **Repository Pattern**: Database access is abstracted through repository interfaces
-- **Server Context**: Application context is created in `src/lib/server/context.ts`
-- **Component Architecture**: Uses Svelte 5 runes and component composition
-
-## Database Management
-
-- **ORM**: Drizzle ORM
-- **Database**: Turso (LibSQL)
-- **Schema Location**: `src/lib/server/db/schema.ts`
-- **Migrations**: Stored in `drizzle/` directory
-
-### Database Commands
-
-- `pnpm run db:start` - Start local database
-- `pnpm run db:push` - Push schema changes (development)
-- `pnpm run db:generate` - Generate migration files
-- `pnpm run db:migrate` - Run migrations
-- `pnpm run db:studio` - Open Drizzle Studio UI
-- `pnpm run db:drop` - Drop database (use with caution)
-
-## Available MCP Tools
-
-### Svelte MCP
-
-You are able to use the Svelte MCP server, where you have access to comprehensive Svelte 5 and SvelteKit documentation. Here's how to use the available tools effectively:
-
-#### 1. list-sections
-
-Use this FIRST to discover all available documentation sections. Returns a structured list with titles, use_cases, and paths.
-When asked about Svelte or SvelteKit topics, ALWAYS use this tool at the start of the chat to find relevant sections.
-
-#### 2. get-documentation
-
-Retrieves full documentation content for specific sections. Accepts single or multiple sections.
-After calling the list-sections tool, you MUST analyze the returned documentation sections (especially the use_cases field) and then use the get-documentation tool to fetch ALL documentation sections that are relevant for the user's task.
-
-#### 3. svelte-autofixer
-
-Analyzes Svelte code and returns issues and suggestions.
-You MUST use this tool whenever writing Svelte code before sending it to the user. Keep calling it until no issues or suggestions are returned.
-
-#### 4. playground-link
-
-Generates a Svelte Playground link with the provided code.
-After completing the code, ask the user if they want a playground link. Only call this tool after user confirmation and NEVER if code was written to files in their project.
-
-## Best Practices
-
-### When Writing Code
-
-1. **Always use svelte-autofixer** before finalizing any Svelte component code
-2. **Follow TypeScript strict mode** - ensure all types are properly defined
-3. **Use Tailwind CSS** for styling - avoid inline styles unless necessary
-4. **Follow the repository pattern** - use domain interfaces and repository implementations
-5. **Run QA checks** - ensure code passes linting and type checking before completion
-
-### When Modifying Database Schema
-
-1. Update the schema in `src/lib/server/db/schema.ts`
-2. Generate migration: `pnpm run db:generate --name=xxxxxx`
-3. Review the generated migration file
-4. Run migration: `pnpm run db:migrate`
-
-### When Working with Authentication
-
-- Authentication uses ATProto OAuth
-- Session management is handled in `src/lib/server/auth/`
-- JWK keys are required for production OAuth
-
-### When Creating New Routes
-
-- Follow SvelteKit conventions
-- Use `+page.svelte` for page components
-- Use `+page.server.ts` for server-side data loading
-- Use `+server.ts` for API endpoints
+Production migrations run in CI before each deploy.
 
 ## Deployment
 
-- **Platform**: Netlify
-- **Deploy Command**: `pnpm run deploy`
-- **Build**: Handled automatically by Netlify
-- **Database Migrations**: Run automatically during deployment
+A push to `main` runs `.tangled/workflows/deploy.yml`: QA, build, `db:migrate` against production, then `pnpm run deploy` (`netlify deploy --prod`). Netlify's own builds are off (`netlify.toml`). Production environment variables live in the Netlify dashboard and the Tangled workflow.
 
-Ensure all required environment variables are set in the Netlify dashboard before deploying.
+## Svelte MCP
+
+The Svelte MCP server is configured in `.mcp.json` (Claude Code) and `.cursor/mcp.json` (Cursor). When its tools are available (`list-sections`, `get-documentation`, `svelte-autofixer`), look up Svelte 5 and SvelteKit APIs with them, and run `svelte-autofixer` on every Svelte file you write until it reports no issues. Offer `playground-link` only for code that is not written to the project.
