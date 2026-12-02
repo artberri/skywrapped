@@ -13,7 +13,6 @@ dependencies:
   nixpkgs:
     - gnused
     - nodejs_24
-    - pnpm
 
 environment:
   CI: "true"
@@ -24,13 +23,15 @@ environment:
   LOG_LEVEL: "info"
 
 steps:
+  - name: "Install pnpm"
+    command: "bash bin/install-ci-pnpm"
   - name: "Install dependencies"
-    command: "pnpm install --frozen-lockfile"
+    command: 'export PATH="$HOME/.local/pnpm:$PATH" && pnpm install --frozen-lockfile'
   - name: "Run QA"
-    command: "pnpm run qa"
+    command: 'export PATH="$HOME/.local/pnpm:$PATH" && pnpm run qa'
   - name: "Build"
-    command: "pnpm run build"
+    command: 'export PATH="$HOME/.local/pnpm:$PATH" && pnpm run build'
   - name: "Migrate database"
-    command: "pnpm run db:migrate"
+    command: 'export PATH="$HOME/.local/pnpm:$PATH" && pnpm run db:migrate'
   - name: "Deploy"
-    command: "pnpm run deploy"
+    command: 'export PATH="$HOME/.local/pnpm:$PATH" && pnpm run deploy'
