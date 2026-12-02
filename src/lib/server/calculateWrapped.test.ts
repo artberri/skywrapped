@@ -239,11 +239,10 @@ describe("calculateWrapped", () => {
 			});
 
 			expect(wrapped.current.posts).toBe(5);
-			// A quote that is also a reply counts as both and is taken off posts twice, so the one
-			// original post here is reported as 0 posts.
+			// A quote that is also a reply counts once, as a quote.
 			expect(wrapped.yearActivity).toMatchObject({
-				posts: 0,
-				replies: 2,
+				posts: 1,
+				replies: 1,
 				quotes: 2,
 				reposts: 1,
 				likes: 2,

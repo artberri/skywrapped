@@ -514,7 +514,8 @@ const getDataFromFeed = (
 		}
 
 		// Check quotes (a quote can also be a reply)
-		if (isQuotePost(post)) {
+		const isQuote = isQuotePost(post);
+		if (isQuote) {
 			quotes++;
 			posts--;
 			interactions.push({
@@ -527,10 +528,13 @@ const getDataFromFeed = (
 			});
 		}
 
-		// Check replies (only if not already counted as quote)
+		// Check replies. A quote that is also a reply is counted once, as a quote, but the author it
+		// replies to still counts as an interaction.
 		if (post.reply) {
-			replies++;
-			posts--;
+			if (!isQuote) {
+				replies++;
+				posts--;
+			}
 			if ("author" in post.reply.root && "handle" in post.reply.root.author) {
 				interactions.push({
 					handle: post.reply.root.author.handle,
