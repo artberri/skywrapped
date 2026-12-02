@@ -2,7 +2,7 @@
 
 Check your own diff against this list before pushing to `main`. Every push to `main` deploys to production, so this is the last review a change gets: catching a mistake here costs a minute, in production an incident.
 
-It doesn't replace `pnpm run qa` (svelte-check and type-aware oxlint). Run that first; this is the correctness pass on top.
+It doesn't replace `pnpm run qa` (svelte-check, type-aware oxlint and the unit tests). Run that first; this is the correctness pass on top.
 
 **How to use it:** read your diff, then work through "Always" plus the sections matching what you touched. When a check turns up something deliberate, it probably belongs in [KNOWN_NON_ISSUES.md](./KNOWN_NON_ISSUES.md). Runtime traps that pass this list are in [FOOTGUNS.md](./FOOTGUNS.md).
 

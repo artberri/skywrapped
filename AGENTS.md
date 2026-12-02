@@ -17,7 +17,7 @@ Open the app at `http://127.0.0.1:5173`, never `localhost`: Bluesky OAuth fails 
 
 ## Checks
 
-There is no test suite. `pnpm run qa` (SvelteKit sync, `svelte-check`, type-aware oxlint) is the check to pass before finishing, and it is what CI runs on pull requests. The pre-commit hook formats staged files with Prettier.
+`pnpm run qa` (SvelteKit sync, `svelte-check`, type-aware oxlint and the Vitest unit tests) is the check to pass before finishing, and it is what CI runs on pull requests. Unit tests are written only for pure functions that are complex or critical, such as `calculateWrapped`; they live next to the code as `*.test.ts` and run in UTC. Everything else is checked by hand against the local app. The pre-commit hook formats staged files with Prettier.
 
 ## How a Wrapped is built
 
