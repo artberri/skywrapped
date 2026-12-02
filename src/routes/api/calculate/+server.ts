@@ -1,6 +1,6 @@
-import { calculateWrapped } from "$lib/server/calculateWrapped";
-import { YEAR } from "$lib/server/constants";
-import { handleErrorSafely } from "$lib/server/errorUtils";
+import { calculateWrapped } from "#lib/server/calculateWrapped.ts";
+import { YEAR } from "#lib/server/constants.ts";
+import { handleErrorSafely } from "#lib/server/errorUtils.ts";
 import { json } from "@sveltejs/kit";
 import type { RequestHandler } from "./$types";
 

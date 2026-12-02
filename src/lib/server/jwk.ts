@@ -1,4 +1,4 @@
-import { ensureError } from "$lib/utils";
+import { ensureError } from "#lib/utils.ts";
 import { jwkSchema } from "@atproto/oauth-client-node";
 import { z } from "zod";
 

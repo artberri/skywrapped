@@ -1,6 +1,6 @@
-import { MAX_AGE } from "$lib/server/constants";
-import { handleErrorSafely } from "$lib/server/errorUtils";
-import { ifString } from "$lib/utils";
+import { MAX_AGE } from "#lib/server/constants.ts";
+import { handleErrorSafely } from "#lib/server/errorUtils.ts";
+import { ifString } from "#lib/utils.ts";
 import { fail, redirect } from "@sveltejs/kit";
 import type { Actions, PageServerLoad } from "./$types";
 
@@ -47,7 +47,7 @@ export const actions: Actions = {
 		}
 
 		// Redirect to the OAuth authorization URL
-		redirect(302, url.toString());
+		redirect(302, url.toString(), { external: true });
 	},
 };
 

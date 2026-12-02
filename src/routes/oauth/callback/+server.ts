@@ -1,7 +1,7 @@
-import { PORT } from "$env/static/private";
-import { PUBLIC_BASE_URL } from "$env/static/public";
-import { destroyCredentials } from "$lib/server/auth/session";
-import { handleErrorSafely } from "$lib/server/errorUtils";
+import { PORT } from "$app/env/private";
+import { PUBLIC_BASE_URL } from "$app/env/public";
+import { destroyCredentials } from "#lib/server/auth/session.ts";
+import { handleErrorSafely } from "#lib/server/errorUtils.ts";
 import type { RequestHandler } from "./$types";
 
 export const GET: RequestHandler = async ({ setHeaders, locals, url, request }) => {

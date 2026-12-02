@@ -1,4 +1,4 @@
-import { YEAR } from "$lib/server/constants";
+import { YEAR } from "#lib/server/constants.ts";
 import { error } from "@sveltejs/kit";
 import type { PageServerLoad } from "./$types";
 

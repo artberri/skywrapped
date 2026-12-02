@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { cn } from '$lib/utils';
+  import { cn } from '#lib/utils.ts';
   import { getContext } from 'svelte';
   import type { HTMLImgAttributes } from 'svelte/elements';
   import { AVATAR_CONTEXT_KEY, type AvatarContext } from './avatar/context';

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import Butterfly from '$lib/components/Butterfly.svelte';
-	import Cloud from '$lib/components/Cloud.svelte';
+	import Butterfly from '#lib/components/Butterfly.svelte';
+	import Cloud from '#lib/components/Cloud.svelte';
 	import { House } from '@lucide/svelte';
 </script>
 

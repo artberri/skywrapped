@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { cn } from '$lib/utils';
+  import { cn } from '#lib/utils.ts';
   let { class: className, size = 'md', style, rotate = 0 }: {class?: string, size?: 'sm' | 'md' | 'lg', style?: string, rotate?: number} = $props();
   const sizeClasses = {
     sm: "w-6 h-6",

@@ -1,4 +1,4 @@
-import { ensureError } from "$lib/utils";
+import { ensureError } from "#lib/utils.ts";
 
 /**
  * Sanitizes error messages for client-facing responses.

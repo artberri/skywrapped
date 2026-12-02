@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { Wrapped } from '$lib/server/domain/wrapped';
+	import type { Wrapped } from '#lib/server/domain/wrapped.ts';
 	import { Bookmark, Heart, MessageCircle, MessageSquareQuote, Repeat2 } from '@lucide/svelte';
 	import Butterfly from '../Butterfly.svelte';
 	import Slide from '../Slide.svelte';

@@ -1,6 +1,6 @@
 <script lang="ts">
-	import type { Wrapped } from '$lib/server/domain/wrapped';
-	import { linkifyText } from '$lib/utils';
+	import type { Wrapped } from '#lib/server/domain/wrapped.ts';
+	import { linkifyText } from '#lib/utils.ts';
 	import { ExternalLink, Heart, Repeat2 } from '@lucide/svelte';
 	import AspectRatio from '../AspectRatio.svelte';
 	import Butterfly from '../Butterfly.svelte';

@@ -1,4 +1,4 @@
-import { LOG_LEVEL } from "$env/static/private";
+import { LOG_LEVEL } from "$app/env/private";
 import type { Agent } from "@atproto/api";
 import { NodeOAuthClient } from "@atproto/oauth-client-node";
 import { pino, type Logger } from "pino";

@@ -1,11 +1,5 @@
-ignoredBuiltDependencies:
-  - core-js
-
-onlyBuiltDependencies:
-  - "@parcel/watcher"
-  - "@tailwindcss/oxide"
-  - esbuild
-  - netlify-cli
-  - sharp
-  - unix-dgram
-  - workerd
+allowBuilds:
+  core-js: false
+  esbuild: true
+  netlify-cli: true
+  unix-dgram: true

@@ -1,4 +1,4 @@
-import { ensureError } from "$lib/utils";
+import { ensureError } from "#lib/utils.ts";
 import type {
 	NodeSavedSession,
 	NodeSavedSessionStore,

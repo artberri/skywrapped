@@ -1,5 +1,5 @@
-import { dev } from "$app/environment";
-import { COOKIE_SECRET } from "$env/static/private";
+import { dev } from "$app/env";
+import { COOKIE_SECRET } from "$app/env/private";
 import { Agent } from "@atproto/api";
 import { getIronSession } from "iron-session";
 import type { AppContext } from "../context";

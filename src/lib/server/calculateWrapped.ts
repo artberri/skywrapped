@@ -1,4 +1,4 @@
-import { isNotNil } from "$lib/utils";
+import { isNotNil } from "#lib/utils.ts";
 import type {
 	AppBskyActorDefs,
 	AppBskyEmbedImages,
@@ -652,7 +652,7 @@ const getDataFromFeed = (
 			.toSorted((a, b) => b.count - a.count)
 			.slice(0, 5),
 		emojis: {
-			total: collectedEmojis.reduce((acc, [_, count]) => acc + count, 0),
+			total: collectedEmojis.reduce((acc, [, count]) => acc + count, 0),
 			champions: collectedEmojis
 				.map(([emoji, count]) => ({
 					emoji,

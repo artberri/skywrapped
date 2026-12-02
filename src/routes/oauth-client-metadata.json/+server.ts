@@ -1,4 +1,4 @@
-import { MAX_AGE } from "$lib/server/constants";
+import { MAX_AGE } from "#lib/server/constants.ts";
 import { json } from "@sveltejs/kit";
 import type { RequestHandler } from "./$types";
 

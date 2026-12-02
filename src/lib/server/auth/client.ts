@@ -1,5 +1,5 @@
-import { PORT, PRIVATE_KEYS } from "$env/static/private";
-import { PUBLIC_BASE_URL } from "$env/static/public";
+import { PORT, PRIVATE_KEYS } from "$app/env/private";
+import { PUBLIC_BASE_URL } from "$app/env/public";
 import { AtprotoHandleResolverNode } from "@atproto-labs/handle-resolver-node";
 import {
 	atprotoLoopbackClientMetadata,

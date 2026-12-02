@@ -1,5 +1,5 @@
-import OG from "$lib/components/OG.svelte";
-import { YEAR } from "$lib/server/constants";
+import OG from "#lib/components/OG.svelte";
+import { YEAR } from "#lib/server/constants.ts";
 import { ImageResponse } from "@ethercorps/sveltekit-og";
 import { GoogleFont, resolveFonts } from "@ethercorps/sveltekit-og/fonts";
 import { error, type RequestHandler } from "@sveltejs/kit";

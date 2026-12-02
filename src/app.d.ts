@@ -1,6 +1,6 @@
 // See https://svelte.dev/docs/kit/types#app.d.ts
 // for information about these interfaces
-import type { AppContext } from "$lib/server/context";
+import type { AppContext } from "#lib/server/context.ts";
 import type { Agent } from "@atproto/api";
 
 declare global {

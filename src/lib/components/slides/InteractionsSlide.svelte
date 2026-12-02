@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { Wrapped } from '$lib/server/domain/wrapped';
+	import type { Wrapped } from '#lib/server/domain/wrapped.ts';
 	import { Users } from '@lucide/svelte';
 	import Avatar from '../Avatar.svelte';
 	import AvatarFallback from '../AvatarFallback.svelte';

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { Wrapped } from '$lib/server/domain/wrapped';
+	import type { Wrapped } from '#lib/server/domain/wrapped.ts';
 	import { Hash } from '@lucide/svelte';
 	import Cloud from '../Cloud.svelte';
 	import Slide from '../Slide.svelte';

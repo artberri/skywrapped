@@ -1,6 +1,6 @@
 <script lang="ts">
-	import Butterfly from '$lib/components/Butterfly.svelte';
-	import Cloud from '$lib/components/Cloud.svelte';
+	import Butterfly from '#lib/components/Butterfly.svelte';
+	import Cloud from '#lib/components/Cloud.svelte';
 </script>
 
 <style lang="postcss">

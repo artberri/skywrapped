@@ -1,4 +1,4 @@
-import OG from "$lib/components/OG.svelte";
+import OG from "#lib/components/OG.svelte";
 import { ImageResponse } from "@ethercorps/sveltekit-og";
 import { GoogleFont, resolveFonts } from "@ethercorps/sveltekit-og/fonts";
 import type { RequestHandler } from "@sveltejs/kit";

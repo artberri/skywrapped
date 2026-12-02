@@ -1,9 +1,10 @@
-import { dev } from "$app/environment";
-import { PORT } from "$env/static/private";
-import { PUBLIC_BASE_URL } from "$env/static/public";
-import { getSessionAgent } from "$lib/server/auth/session";
-import { createAppContext, type AppContext } from "$lib/server/context";
-import { redirect, type Handle, type ServerInit } from "@sveltejs/kit";
+import { dev } from "$app/env";
+import { PORT } from "$app/env/private";
+import { PUBLIC_BASE_URL } from "$app/env/public";
+import { getSessionAgent } from "#lib/server/auth/session.ts";
+import { createAppContext, type AppContext } from "#lib/server/context.ts";
+import { redirect } from "@sveltejs/kit";
+import type { Handle, ServerInit } from "@sveltejs/kit/hooks";
 
 let ctx: AppContext | undefined;
 let ctxPromise: Promise<AppContext> | undefined;

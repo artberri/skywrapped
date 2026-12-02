@@ -1,4 +1,4 @@
-import { destroyCredentials } from "$lib/server/auth/session";
+import { destroyCredentials } from "#lib/server/auth/session.ts";
 import type { RequestHandler } from "./$types";
 
 export const GET: RequestHandler = async ({ setHeaders, locals, request }) => {
