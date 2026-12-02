@@ -44,6 +44,8 @@ Production migrations run in CI before each deploy.
 
 A push to `main` runs `.tangled/workflows/deploy.yml`: QA, build, `db:migrate` against production, then `pnpm run deploy` (`netlify deploy --prod`). Netlify's own builds are off (`netlify.toml`). Production environment variables live in the Netlify dashboard and the Tangled workflow.
 
+CI installs pnpm from Nix (Nixery), whose newest is pnpm 10; it reads `packageManager` in `package.json` and switches itself to that version. So the pnpm version lives in two places, `.prototools` for local use and `packageManager` for CI: change both together.
+
 ## Svelte MCP
 
 The Svelte MCP server is configured in `.mcp.json` (Claude Code) and `.cursor/mcp.json` (Cursor). When its tools are available (`list-sections`, `get-documentation`, `svelte-autofixer`), look up Svelte 5 and SvelteKit APIs with them, and run `svelte-autofixer` on every Svelte file you write until it reports no issues. Offer `playground-link` only for code that is not written to the project.
