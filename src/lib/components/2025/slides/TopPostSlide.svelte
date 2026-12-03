@@ -2,7 +2,7 @@
 	import type { Wrapped } from '#lib/server/domain/wrapped.ts';
 	import { linkifyText } from '#lib/utils.ts';
 	import { ExternalLink, Heart, Repeat2 } from '@lucide/svelte';
-	import AspectRatio from '../AspectRatio.svelte';
+	import AspectRatio from '#lib/components/AspectRatio.svelte';
 	import Butterfly from '../Butterfly.svelte';
 	import Slide from '../Slide.svelte';
 

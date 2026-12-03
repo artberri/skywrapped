@@ -1,10 +1,10 @@
 <script lang="ts">
 	import type { Wrapped } from '#lib/server/domain/wrapped.ts';
 	import { Users } from '@lucide/svelte';
-	import Avatar from '../Avatar.svelte';
-	import AvatarFallback from '../AvatarFallback.svelte';
-	import AvatarImage from '../AvatarImage.svelte';
-	import Badge from '../Badge.svelte';
+	import Avatar from '#lib/components/Avatar.svelte';
+	import AvatarFallback from '#lib/components/AvatarFallback.svelte';
+	import AvatarImage from '#lib/components/AvatarImage.svelte';
+	import Badge from '#lib/components/Badge.svelte';
 	import Butterfly from '../Butterfly.svelte';
 	import Slide from '../Slide.svelte';
 

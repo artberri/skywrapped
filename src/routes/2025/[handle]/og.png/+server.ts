@@ -1,4 +1,4 @@
-import OG from "#lib/components/OG.svelte";
+import OG from "#lib/components/2025/OG.svelte";
 import { CURRENT_YEAR } from "#lib/server/constants.ts";
 import { ImageResponse } from "@ethercorps/sveltekit-og";
 import { GoogleFont, resolveFonts } from "@ethercorps/sveltekit-og/fonts";

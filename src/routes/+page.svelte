@@ -1,7 +1,7 @@
 <script lang="ts">
-	import Butterfly from '#lib/components/Butterfly.svelte';
+	import Butterfly from '#lib/components/2025/Butterfly.svelte';
 	import Button from '#lib/components/Button.svelte';
-	import Cloud from '#lib/components/Cloud.svelte';
+	import Cloud from '#lib/components/2025/Cloud.svelte';
 	import Input from '#lib/components/Input.svelte';
 	import '../app.css';
 	import type { PageProps } from './$types';

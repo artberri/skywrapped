@@ -3,7 +3,7 @@
 	import type { Wrapped } from '#lib/server/domain/wrapped.ts';
 	import { Check, CirclePlus, Copy, Share, Share2, Sparkles } from '@lucide/svelte';
 	import Butterfly from '../Butterfly.svelte';
-	import Button from '../Button.svelte';
+	import Button from '#lib/components/Button.svelte';
 	import Cloud from '../Cloud.svelte';
 	import Slide from '../Slide.svelte';
 
