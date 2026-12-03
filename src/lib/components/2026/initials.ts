@@ -1,4 +1,14 @@
-const graphemes = new Intl.Segmenter(undefined, { granularity: "grapheme" });
+// Intl.Segmenter is missing from older browsers (Firefox before 125), which fall back to the first
+// code point, so an emoji made of several code points can come out cut.
+const graphemes =
+	typeof Intl.Segmenter === "function"
+		? new Intl.Segmenter(undefined, { granularity: "grapheme" })
+		: undefined;
+
+const firstCharacter = (word: string): string =>
+	graphemes
+		? (graphemes.segment(word)[Symbol.iterator]().next().value?.segment ?? "")
+		: String.fromCodePoint(word.codePointAt(0) ?? 0x20);
 
 /**
  * Up to two initials for a name or handle, as the 2026 slides show in place of an avatar:
@@ -10,6 +20,7 @@ export const initials = (name: string): string =>
 		.split(/[\s.]+/)
 		.filter(Boolean)
 		.slice(0, 2)
-		.map((word) => graphemes.segment(word)[Symbol.iterator]().next().value?.segment ?? "")
+		.map(firstCharacter)
 		.join("")
+		.trim()
 		.toUpperCase();
