@@ -131,7 +131,7 @@ Launch the 2026 edition of Sky Wrapped with the new design: home, calculating sc
 
 **To-do:**
 
-- [ ] Add `@fontsource/unbounded` and `@fontsource/figtree` (devDependencies, see KNOWN_NON_ISSUES) and import the used weights in `src/routes/+layout.svelte`.
+- [x] Add `@fontsource/unbounded` and `@fontsource/figtree` (devDependencies, see KNOWN_NON_ISSUES) and import the used weights in `src/routes/+layout.svelte`.
 - [ ] Add `src/lib/components/2026/backgrounds.css` (the `@property` rules and keyframes from the canvas, with `prefers-reduced-motion`) and import it in the root layout.
 - [ ] Add `src/lib/components/2026/themes.ts` (the four colour themes), `Rings.svelte`, `Liquid.svelte`, `Tunnel.svelte` and `Logo.svelte` (the butterfly mark).
 - [ ] Write the `formatCount` test, then `src/lib/components/2026/formatCount.ts`.

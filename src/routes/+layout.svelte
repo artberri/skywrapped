@@ -2,6 +2,13 @@
 	import '@fontsource/inter/400.css';
 	import '@fontsource/inter/700.css';
 	import '@fontsource/inter/800.css';
+	import '@fontsource/unbounded/700.css';
+	import '@fontsource/unbounded/800.css';
+	import '@fontsource/figtree/400.css';
+	import '@fontsource/figtree/500.css';
+	import '@fontsource/figtree/600.css';
+	import '@fontsource/figtree/700.css';
+	import '@fontsource/figtree/800.css';
 	import { onMount } from 'svelte';
 	import '../app.css';
 	import type { LayoutProps } from './$types';
