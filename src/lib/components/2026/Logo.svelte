@@ -10,7 +10,7 @@
 	let { size = 22, textSize = 13, class: className }: Props = $props();
 </script>
 
-<div class={["logo", className]}>
+<div class={["wordmark", className]}>
 	<svg width={size} height={size} viewBox="0 0 100 100" aria-hidden="true">
 		<path d="M30 50C30 50 15 35 20 20C25 5 40 15 45 30L50 50" fill="currentColor" opacity="0.9" />
 		<path d="M70 50C70 50 85 35 80 20C75 5 60 15 55 30L50 50" fill="currentColor" opacity="0.9" />
@@ -22,7 +22,8 @@
 </div>
 
 <style>
-	.logo {
+	/* Not .logo: app.css styles that class globally. */
+	.wordmark {
 		display: flex;
 		align-items: center;
 		gap: 8px;
