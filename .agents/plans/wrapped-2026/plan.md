@@ -19,7 +19,7 @@ Launch the 2026 edition of Sky Wrapped with the new design: home, calculating sc
 - **B11.** The 404 page, the error page (`/error` and any thrown error), the Terms of Service and the Privacy Policy show the 2026 design, with their current text. — _proved by:_
 - **B12.** The share buttons on the last 2026 slide share or copy `/2026/<handle>`, and "Make yours" goes to the home page. — _proved by:_
 - **B13.** Every 2026 slide fits on screen from 375×667 up, and the desktop card fits a 1366×768 window. — _proved by:_
-- **B14.** Counts under 100,000 show exactly ("18,450"); from 100,000 up they show compact ("123K", "1.2M"). Long names, handles and hashtags wrap or end in "…", never past the edge of the slide or the share image. — _proved by:_
+- **B14.** Counts under 100,000 show exactly ("18,450"); from 100,000 up they show compact ("123K", "1.2M"). Long names, handles and hashtags wrap or end in "…", never past the edge of the slide or the share image. — _proved by:_ counts: `src/lib/components/2026/formatCount.test.ts`, "formatCount shows … exactly / compact"; wrapping: pending manual checks.
 
 ## Context
 
@@ -123,7 +123,7 @@ Launch the 2026 edition of Sky Wrapped with the new design: home, calculating sc
 
 **Checks:**
 
-- [ ] Unit test (B14): `formatCount` returns "0", "99,999", "100K", "1.2M" and "12M" for 0, 99,999, 100,000, 1,234,567 and 12,345,678. Vitest, written before the function.
+- [x] Unit test (B14): `formatCount` returns "0", "99,999", "100K", "1.2M" and "12M" for 0, 99,999, 100,000, 1,234,567 and 12,345,678. Vitest, written before the function.
 - [ ] Manual check (B6, B13): copy a local 2025 Wrapped to 2026 with `INSERT INTO wrapped (did, handle, year, data) SELECT did, handle, 2026, json_set(data, '$.year', 2026) FROM wrapped WHERE year = 2025;` (Drizzle Studio, `pnpm run db:studio`, or the Turso shell on the local database). Open `/2026/<handle>` at 390×844, 375×667 and in a 1366×768 window: slides fill the phone screen with nothing cut off, taps and swipes move; at 1440×900 and 1366×768 the card is centred, fits the window, and ← → buttons and arrow keys move. `/2026/nobody.example` answers 404.
 - [ ] Manual check (B8): turn on Reduce motion in macOS (Accessibility › Display) or in Chrome DevTools (Rendering › Emulate CSS prefers-reduced-motion): backgrounds stand still. Open the page on a real mid-range phone: the motion is smooth (risk 6).
 - [ ] Manual check (B10): download slides 1–3 and open the images: background, text and avatar present, no navigation buttons, "skywrapped.app" stamped. If not, apply risk 1's fallback.
@@ -134,7 +134,7 @@ Launch the 2026 edition of Sky Wrapped with the new design: home, calculating sc
 - [x] Add `@fontsource/unbounded` and `@fontsource/figtree` (devDependencies, see KNOWN_NON_ISSUES) and import the used weights in `src/routes/+layout.svelte`.
 - [x] Add `src/lib/components/2026/backgrounds.css` (the `@property` rules and keyframes from the canvas, with `prefers-reduced-motion`) and import it in the root layout.
 - [x] Add `src/lib/components/2026/themes.ts` (the four colour themes), `Rings.svelte`, `Liquid.svelte`, `Tunnel.svelte` and `Logo.svelte` (the butterfly mark).
-- [ ] Write the `formatCount` test, then `src/lib/components/2026/formatCount.ts`.
+- [x] Write the `formatCount` test, then `src/lib/components/2026/formatCount.ts`.
 - [ ] Export `isExternalUrl`, `waitForImages` and `addWatermark` from `src/lib/utils.ts` unchanged, and add `src/lib/components/2026/downloadSlide.ts` (pauses the backgrounds, hides `data-ui-overlay`, proxies images, keeps the "skywrapped.app" watermark).
 - [ ] Add `src/routes/2026/edition.ts` (`EDITION_YEAR = 2026`), `src/routes/2026/[handle]/+page.server.ts` (loads `get(handle, EDITION_YEAR)`; 404 when missing) and `+page.svelte`: slide list with `show` flags, progress segments, download, share, next, swipe, keys, the slide as a size container (`cqi` sizing), `100dvh` and safe areas on phones, the desktop card from 768 px, and `<svelte:head>` like 2025's with `/2026/` URLs and `/og.png` as `og:image` until phase 7.
 - [ ] Add slides 1–3 in `src/lib/components/2026/slides/`: Intro, Profile, Activity, from the canvas, fed by the `Wrapped` fields the 2025 slides use.
