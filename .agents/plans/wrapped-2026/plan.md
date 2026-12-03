@@ -6,8 +6,8 @@ Launch the 2026 edition of Sky Wrapped with the new design: home, calculating sc
 
 ## Behaviour
 
-- **B1.** A stored 2025 Wrapped at `/2025/<handle>` shows the same slides, colours and layout as before, and `/2025/<handle>/og.png` renders the same image as before. — _proved by:_
-- **B2.** `/2025/<handle>` and `/2025/<handle>/og.png` for a handle with no 2025 Wrapped answer 404, whether or not it has a 2026 one. — _proved by:_
+- **B1.** A stored 2025 Wrapped at `/2025/<handle>` shows the same slides, colours and layout as before, and `/2025/<handle>/og.png` renders the same image as before. — _proved by:_ manual check (phase 2), run by Claude: 2025 slides at 390×844 and 1440×900 and the og.png screenshotted before and after the move and compared pixel by pixel; re-checked in phase 6.
+- **B2.** `/2025/<handle>` and `/2025/<handle>/og.png` for a handle with no 2025 Wrapped answer 404, whether or not it has a 2026 one. — _proved by:_ manual check (phase 2), run by Claude: `curl` on `/2025/nobody.example` and its `og.png` answers 404.
 - **B3.** The home page and the calculating screen show the 2026 design, on phone and desktop. — _proved by:_
 - **B4.** Signing in builds a Wrapped for 2026 and lands on `/2026/<handle>`. — _proved by:_
 - **B5.** A 2026 Wrapped younger than 24 hours is reused instead of recalculated; a 2025 Wrapped never counts as one. — _proved by:_
@@ -95,25 +95,25 @@ Launch the 2026 edition of Sky Wrapped with the new design: home, calculating sc
 - [x] `pnpm run qa` and the unit tests pass.
 - [x] `rg --hidden '\bYEAR\b' src AGENTS.md` finds nothing.
 
-## Phase 2: Freeze the 2025 edition
+## Phase 2: Freeze the 2025 edition ✅
 
 **Description:** Make the 2025 routes independent of the current year and of shared components, so the later phases can't change them. No visible change.
 
 **Checks:**
 
-- [ ] Manual check (B1): if the local database has no 2025 Wrapped, sign in at `http://127.0.0.1:5173` to make one (`/calculate` builds 2025 until phase 6). Before the change, at 390×844 and 1440×900, open the stored 2025 Wrapped at `http://127.0.0.1:5173/2025/<handle>`, screenshot every slide and `/2025/<handle>/og.png`; after it, compare: identical.
-- [ ] Manual check (B2): `/2025/nobody.example` and its `og.png` answer 404.
+- [x] Manual check (B1): if the local database has no 2025 Wrapped, sign in at `http://127.0.0.1:5173` to make one (`/calculate` builds 2025 until phase 6). Before the change, at 390×844 and 1440×900, open the stored 2025 Wrapped at `http://127.0.0.1:5173/2025/<handle>`, screenshot every slide and `/2025/<handle>/og.png`; after it, compare: identical.
+- [x] Manual check (B2): `/2025/nobody.example` and its `og.png` answer 404.
 
 **To-do:**
 
-- [ ] Move `src/lib/components/slides/`, `Slide.svelte`, `ProgressBar.svelte`, `OG.svelte`, `Butterfly.svelte` and `Cloud.svelte` into `src/lib/components/2025/`, and update every import (the 2025 routes, `/og.png`, the home, calculate, error, terms and privacy pages, which keep the 2025 look until their phases).
-- [ ] Add `src/routes/2025/edition.ts` exporting `EDITION_YEAR = 2025`, and use it instead of `CURRENT_YEAR` in `src/routes/2025/[handle]/+page.server.ts` and `og.png/+server.ts`, in the queries and the log lines.
-- [ ] Write **Edition** to `docs/GLOSSARY.md`.
+- [x] Move `src/lib/components/slides/`, `Slide.svelte`, `ProgressBar.svelte`, `OG.svelte`, `Butterfly.svelte` and `Cloud.svelte` into `src/lib/components/2025/`, and update every import (the 2025 routes, `/og.png`, the home, calculate, error, terms and privacy pages, which keep the 2025 look until their phases).
+- [x] Add `src/routes/2025/edition.ts` exporting `EDITION_YEAR = 2025`, and use it instead of `CURRENT_YEAR` in `src/routes/2025/[handle]/+page.server.ts` and `og.png/+server.ts`, in the queries and the log lines.
+- [x] Write **Edition** to `docs/GLOSSARY.md`.
 
 **Verify:**
 
-- [ ] `pnpm run qa` and the unit tests pass; `pnpm run build` passes (the og route moved imports).
-- [ ] Nothing under `src/routes/2025/` imports `CURRENT_YEAR`.
+- [x] `pnpm run qa` and the unit tests pass; `pnpm run build` passes (the og route moved imports).
+- [x] Nothing under `src/routes/2025/` imports `CURRENT_YEAR`.
 
 ## Phase 3: Add the 2026 slide page with slides 1–3
 
@@ -259,4 +259,4 @@ Launch the 2026 edition of Sky Wrapped with the new design: home, calculating sc
 
 ## Next step
 
-Phase 2: freeze the 2025 edition. Run `/execute-plan .agents/plans/wrapped-2026`.
+Phase 3: add the 2026 slide page with slides 1–3. Run `/execute-plan .agents/plans/wrapped-2026`.

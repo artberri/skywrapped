@@ -19,6 +19,10 @@ The agreed names for Sky Wrapped's domain concepts: what each one means, and the
 
 The year `/calculate` builds a Wrapped for and the home page offers. Code: `CURRENT_YEAR` ([src/lib/server/constants.ts](../src/lib/server/constants.ts)). Avoid a bare _year_ when the current year is meant: a Wrapped also has its own year.
 
+### Edition
+
+One year's design and routes of Sky Wrapped, such as the 2025 edition at `/2025/<handle>`. An edition owns `src/routes/<year>/` and `src/lib/components/<year>/`, and pins its year in `src/routes/<year>/edition.ts`; once the next edition launches, the past one is frozen so the links people shared keep their look. Code: `EDITION_YEAR` ([src/routes/2025/edition.ts](../src/routes/2025/edition.ts)). Avoid _version_ and _theme_.
+
 ### Wrapped
 
 One account's year in review for one year, computed by `calculateWrapped` and stored as JSON in the `wrapped` table, keyed by DID and year. Code: `Wrapped` ([src/lib/server/domain/wrapped.ts](../src/lib/server/domain/wrapped.ts)).
