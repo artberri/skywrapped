@@ -24,16 +24,13 @@
 			.join("")
 			.toUpperCase(),
 	);
-	// accountAge is fractional; the slide shows whole years.
-	let years = $derived(Math.floor(wrapped.current.accountAge));
+	// Shown as stored, fractional, as in 2025: "3.2" years.
+	let years = $derived(wrapped.current.accountAge);
 	let stats = $derived([
 		{ label: "Posts", value: formatCount(wrapped.current.posts) },
 		{ label: "Followers", value: formatCount(wrapped.current.followers) },
 		{ label: "Following", value: formatCount(wrapped.current.following) },
-		{
-			label: "On Bluesky",
-			value: years < 1 ? "Under a year" : years === 1 ? "1 year" : `${formatCount(years)} years`,
-		},
+		{ label: years === 1 ? "Year on Bluesky" : "Years on Bluesky", value: formatCount(years) },
 	]);
 </script>
 
