@@ -30,7 +30,7 @@ Server code reaches the database only through repository interfaces in `src/lib/
 
 To add a stat, change it end to end: the `Wrapped` interface (`src/lib/server/domain/wrapped.ts`), `calculateWrapped`, then a slide in `src/lib/components/slides/` registered in the `allSlides` list of `src/routes/2025/[handle]/+page.svelte`, whose `show` flag hides the slide when there is no data for it. The data is stored as JSON, so a new field needs no migration, but Wrappeds saved before the change lack it until they are recalculated: read it as optional.
 
-The year lives in two places: `YEAR` in `src/lib/server/constants.ts`, and the literal `2025` in the route folder `src/routes/2025/`, the redirect in `src/routes/calculate/+page.svelte` and the og:image URLs. Change both when moving to a new year.
+The year lives in two places: `CURRENT_YEAR` in `src/lib/server/constants.ts`, and the literal `2025` in the route folder `src/routes/2025/`, the redirect in `src/routes/calculate/+page.svelte` and the og:image URLs. Change both when moving to a new year.
 
 ## Database schema changes
 

@@ -52,7 +52,7 @@ Work through the phase's **Checks** and **To-do** top to bottom, in baby steps:
 3. Follow the project's procedure when a to-do needs one; the details are in `AGENTS.md`:
    - **Database schema change:** edit `src/lib/server/db/schema.ts`, run `pnpm run db:generate --name=<short_name>`, read the SQL it writes to `drizzle/`, and apply it locally with `pnpm run db:migrate`. CI migrates production before it deploys, so the live code briefly runs against the new schema: keep migrations additive (new columns nullable or with defaults, no drops or renames in the same push).
    - **New or renamed environment variable:** declare it in `src/env.ts` and add it to `.env.example`, then tell the user to set it in Tangled (as a secret if it's sensitive) and in Netlify before they push. You can't set it there yourself.
-   - **Year change:** update `YEAR` in `src/lib/server/constants.ts` and the literal `2025` in the route folder, the redirect and the og:image URLs, in the same commit.
+   - **Year change:** update `CURRENT_YEAR` in `src/lib/server/constants.ts` and the literal `2025` in the route folder, the redirect and the og:image URLs, in the same commit.
 
 4. Commit **small, stable units**: one atomic change per commit, not one commit per phase.
 5. Don't silently expand scope. If you find something the phase doesn't cover, raise it with the user instead of tacking it on.

@@ -1,5 +1,5 @@
 import { calculateWrapped } from "#lib/server/calculateWrapped.ts";
-import { YEAR } from "#lib/server/constants.ts";
+import { CURRENT_YEAR } from "#lib/server/constants.ts";
 import { handleErrorSafely } from "#lib/server/errorUtils.ts";
 import { json } from "@sveltejs/kit";
 import type { RequestHandler } from "./$types";
@@ -32,7 +32,7 @@ export const GET: RequestHandler = async ({ locals }) => {
 		return json({ error: errorMessage }, { status: 401 });
 	}
 
-	const existingWrapped = await ctx.wrappedRepository.getByDidAndYear(actor, YEAR);
+	const existingWrapped = await ctx.wrappedRepository.getByDidAndYear(actor, CURRENT_YEAR);
 	let shouldCalculate = true;
 	if (existingWrapped && existingWrapped.createdAt) {
 		const now = Date.now();
@@ -68,7 +68,7 @@ export const GET: RequestHandler = async ({ locals }) => {
 				// Step 1: Get feed
 				const step1Start = Date.now();
 				sendProgress(0, "Analyzing your posts...", 14);
-				const feed = await blueskyClient.getFeedByYear(actor, YEAR);
+				const feed = await blueskyClient.getFeedByYear(actor, CURRENT_YEAR);
 				await ensureMinDuration(step1Start);
 				sendProgress(1, "Analyzing your posts...", 14);
 
@@ -96,14 +96,14 @@ export const GET: RequestHandler = async ({ locals }) => {
 				// Step 5: Get likes
 				const step5Start = Date.now();
 				sendProgress(4, "Counting your likes...", 69);
-				const likes = await blueskyClient.getLikesByYear(actor, YEAR);
+				const likes = await blueskyClient.getLikesByYear(actor, CURRENT_YEAR);
 				await ensureMinDuration(step5Start);
 				sendProgress(5, "Counting your likes...", 69);
 
 				// Step 6: Get bookmarks
 				const step6Start = Date.now();
 				sendProgress(5, "Counting your bookmarks...", 81);
-				const bookmarks = await blueskyClient.getBookmarksByYear(YEAR);
+				const bookmarks = await blueskyClient.getBookmarksByYear(CURRENT_YEAR);
 				await ensureMinDuration(step6Start);
 				sendProgress(6, "Counting your bookmarks...", 81);
 
@@ -111,7 +111,7 @@ export const GET: RequestHandler = async ({ locals }) => {
 				const step7Start = Date.now();
 				sendProgress(6, "Wrapping up your year...", 92);
 				const wrapped = await calculateWrapped({
-					year: YEAR,
+					year: CURRENT_YEAR,
 					profile,
 					followers,
 					follows,

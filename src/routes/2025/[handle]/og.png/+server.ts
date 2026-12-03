@@ -1,5 +1,5 @@
 import OG from "#lib/components/OG.svelte";
-import { YEAR } from "#lib/server/constants.ts";
+import { CURRENT_YEAR } from "#lib/server/constants.ts";
 import { ImageResponse } from "@ethercorps/sveltekit-og";
 import { GoogleFont, resolveFonts } from "@ethercorps/sveltekit-og/fonts";
 import { error, type RequestHandler } from "@sveltejs/kit";
@@ -19,11 +19,11 @@ export const GET: RequestHandler = async ({ locals, params }) => {
 		error(404, "Not Found");
 	}
 
-	const wrapped = await ctx.wrappedRepository.get(handle, YEAR);
+	const wrapped = await ctx.wrappedRepository.get(handle, CURRENT_YEAR);
 	if (!wrapped) {
 		ctx.logger.error(
-			{ handle, year: YEAR },
-			`Wrapped not found for handle ${handle} and year ${YEAR}`,
+			{ handle, year: CURRENT_YEAR },
+			`Wrapped not found for handle ${handle} and year ${CURRENT_YEAR}`,
 		);
 		error(404, "Not Found");
 	}
