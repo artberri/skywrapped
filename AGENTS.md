@@ -24,13 +24,17 @@ Open the app at `http://127.0.0.1:5173`, never `localhost`: Bluesky OAuth fails 
 1. `src/hooks.server.ts` creates one `AppContext` (`src/lib/server/context.ts`) and puts it on `locals.ctx` for every request. Routes under `/calculate` also need an ATProto OAuth session; the hook puts its `Agent` on `locals.agent` or redirects to `/`.
 2. `/calculate` opens a Server-Sent Events stream from `src/routes/api/calculate/+server.ts`. It fetches the user's feed, profile, followers, follows, likes and bookmarks through `BlueskyClient`, sending one progress event per step, then passes them to `calculateWrapped` (`src/lib/server/calculateWrapped.ts`), a pure function that returns the `Wrapped` domain object.
 3. The `Wrapped` is saved as one JSON column in the `wrapped` table, keyed by DID and year, with a unique index on handle and year. A stored Wrapped younger than 24 hours is reused instead of being recalculated.
-4. `/2025/[handle]` loads it by handle and shows the slides; `/2025/[handle]/og.png` renders the share image from the same data.
+4. `/calculate` then sends the user to `/<year>/[handle]`, which loads the Wrapped of its edition's year by handle and shows the slides. `/2025/[handle]/og.png` renders the 2025 share image from the same data; `/2026/[handle]` uses the site's `/og.png` for now.
 
 Server code reaches the database only through repository interfaces in `src/lib/server/domain/`, implemented in `src/lib/server/db/` and wired up in `AppContext`.
 
-To add a stat, change it end to end: the `Wrapped` interface (`src/lib/server/domain/wrapped.ts`), `calculateWrapped`, then a slide in `src/lib/components/2025/slides/` registered in the `allSlides` list of `src/routes/2025/[handle]/+page.svelte`, whose `show` flag hides the slide when there is no data for it. The data is stored as JSON, so a new field needs no migration, but Wrappeds saved before the change lack it until they are recalculated: read it as optional.
+To add a stat, change it end to end: the `Wrapped` interface (`src/lib/server/domain/wrapped.ts`), `calculateWrapped`, then a slide in the current edition's `src/lib/components/<year>/slides/` registered in the `allSlides` list of `src/routes/<year>/[handle]/+page.svelte`, whose `show` flag hides the slide when there is no data for it. The data is stored as JSON, so a new field needs no migration, but Wrappeds saved before the change lack it until they are recalculated: read it as optional.
 
-The year lives in two places: `CURRENT_YEAR` in `src/lib/server/constants.ts`, and the literal `2025` in the route folder `src/routes/2025/`, the redirect in `src/routes/calculate/+page.svelte` and the og:image URLs. Change both when moving to a new year.
+### Editions
+
+Each year's design is an edition (see [docs/GLOSSARY.md](docs/GLOSSARY.md)) with a folder of its own: `src/routes/<year>/` for its routes and `src/lib/components/<year>/` for its components. `src/routes/<year>/edition.ts` exports its `EDITION_YEAR`, which its pages use to load their Wrapped, so a past edition's links keep showing that year's Wrapped in that year's design. An edition is frozen once the next one launches: don't change its files, so a change to the new edition can never alter a link people already shared. Shared primitives in `src/lib/components/` (`Avatar*`, `Badge`, `Button`, and so on) are used by both; a new edition builds its own where its design differs.
+
+`CURRENT_YEAR` in `src/lib/server/constants.ts` is the year `/api/calculate` builds a Wrapped for, and `/calculate` sends the user to `/<CURRENT_YEAR>/<handle>` when it's done. To launch a new edition, build its folders first (its pages are reachable only by URL until the switch), then set `CURRENT_YEAR` together with the home page and the calculating screen in one commit.
 
 ## Database schema changes
 

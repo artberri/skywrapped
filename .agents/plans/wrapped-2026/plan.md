@@ -220,7 +220,7 @@ Launch the 2026 edition of Sky Wrapped with the new design: home, calculating sc
 
 - [x] `pnpm run qa` and the unit tests pass.
 
-## Phase 7: Launch 2026
+## Phase 7: Launch 2026 ✅
 
 > Design: [Sky Wrapped 2026](https://claude.ai/artifact/GHAcapMp8btc2uDV6VRDL2), artboards "Home — phone", "Home — desktop", "Calculating — phone"
 
@@ -237,7 +237,7 @@ Launch the 2026 edition of Sky Wrapped with the new design: home, calculating sc
 - [x] Set `CURRENT_YEAR = 2026`.
 - [x] Rebuild `src/routes/+page.svelte` from the home artboards, keeping the form, its action, the error display and the meta tags (title and description mention 2026). Beyond the canvas: on a phone under 700 px tall (375×667) the form sits higher and the title shrinks a little so "Sky Wrapped" stays on one line; there the form error scrolls the page by 13 px.
 - [x] Rebuild `src/routes/calculate/+page.svelte` from the calculating artboard, keeping the stream handling, and send people to `/2026/<handle>`. Deviation: the page gets the year from `CURRENT_YEAR` through its `+page.server.ts` instead of a literal `2026`, so the next launch changes only `CURRENT_YEAR`.
-- [ ] Update `AGENTS.md`: replace "The year lives in two places" with how editions work (a folder per year with `edition.ts`, frozen when the next launches, `CURRENT_YEAR` for the calculation), and the `/2025/[handle]` mentions in "How a Wrapped is built".
+- [x] Update `AGENTS.md`: replace "The year lives in two places" with how editions work (a folder per year with `edition.ts`, frozen when the next launches, `CURRENT_YEAR` for the calculation), and the `/2025/[handle]` mentions in "How a Wrapped is built".
 - [x] Run `svelte-autofixer` on every changed Svelte file.
 
 **Verify:**
@@ -288,4 +288,4 @@ Launch the 2026 edition of Sky Wrapped with the new design: home, calculating sc
 
 ## Next step
 
-Phase 7: update `AGENTS.md` for editions, then close the phase. Run `/execute-plan .agents/plans/wrapped-2026`.
+Phase 8: add the 2026 share images. Run `/execute-plan .agents/plans/wrapped-2026`.
