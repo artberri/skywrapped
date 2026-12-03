@@ -4,6 +4,7 @@ import type {
 	AppBskyFeedDefs,
 	AppBskyGraphGetListsWithMembership,
 } from "@atproto/api";
+import { feedItemActedAt, pickYear } from "./actionDates.ts";
 
 type FeedViewPost = AppBskyFeedDefs.FeedViewPost;
 type ProfileViewDetailed = AppBskyActorDefs.ProfileViewDetailed;
@@ -30,25 +31,10 @@ export class BlueskyClient {
 				break;
 			}
 
-			// Check if we've reached posts from a previous year
-			let foundPreviousYear = false;
-			for (const feedPost of posts) {
-				const postDate = new Date(feedPost.post.indexedAt);
-				const postYear = postDate.getFullYear();
-
-				if (postYear < year) {
-					foundPreviousYear = true;
-					break;
-				}
-
-				// Only collect posts from the target year
-				if (postYear === year) {
-					allPosts.push(feedPost);
-				}
-			}
-
-			// If we found posts from a previous year, we can stop
-			if (foundPreviousYear) {
+			// Reposts of older posts sit among the year's items, so date each by the person's action.
+			const page = pickYear(posts, year, feedItemActedAt);
+			allPosts.push(...page.items);
+			if (page.done) {
 				break;
 			}
 

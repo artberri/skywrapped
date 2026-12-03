@@ -156,14 +156,14 @@ Launch the 2026 edition of Sky Wrapped with the new design: home, calculating sc
 
 **Checks:**
 
-- [ ] Unit test (B16): a pure function that dates a feed item by the person's action (a post by its record's `createdAt`, through `getSortAtTimestamp`; a repost by its reason's `indexedAt`) and picks a page's items for the year, saying whether to stop. Pages with a repost of a 2024 post among 2026 items, items from the next year, and an item at New Year (UTC): the year's items, and no stop before the person's own actions reach an earlier year. Vitest, written first.
-- [ ] Unit test (B16): the same for likes, dated by the like record's `createdAt`.
+- [x] Unit test (B16): a pure function that dates a feed item by the person's action (a post by its record's `createdAt`, through `getSortAtTimestamp`; a repost by its reason's `indexedAt`) and picks a page's items for the year, saying whether to stop. Pages with a repost of a 2024 post among 2026 items, items from the next year, and an item at New Year (UTC): the year's items, and no stop before the person's own actions reach an earlier year. Vitest, written first.
+- [x] Unit test (B16): the same for likes, dated by the like record's `createdAt`.
 - [ ] Unit test (B16): `calculateWrapped` counts a repost and a like on the day they were made, not on the liked or reposted post's day; existing tests updated where they relied on the old dating.
 - [ ] Manual check (B16): delete the local `wrapped` rows, sign in at `http://127.0.0.1:5173` (`/calculate` builds 2025 until phase 7): the user's 2025 Wrapped counts posts, replies, reposts and likes. Then copy it to 2026 again with phase 3's `INSERT` for phases 5 and 6.
 
 **To-do:**
 
-- [ ] Write the tests, then the dating and cut-off functions next to `blueskyClient.ts`, and use them in `getFeedByYear`.
+- [x] Write the tests, then the dating and cut-off functions next to `blueskyClient.ts`, and use them in `getFeedByYear`.
 - [ ] Fetch likes from the account's like records (`com.atproto.repo.listRecords`, collection `app.bsky.feed.like`, newest first) for their `createdAt`, and the liked posts with `getPosts` in batches of 25, so `getLikesByYear` returns the year's likes with their dates.
 - [ ] In `calculateWrapped`, date days and hours by the action (post, repost or like), instead of the post's `indexedAt` or a like's `feedContext`.
 
@@ -287,4 +287,4 @@ Launch the 2026 edition of Sky Wrapped with the new design: home, calculating sc
 
 ## Next step
 
-Phase 4: count the year by when the person acted. Run `/execute-plan .agents/plans/wrapped-2026`.
+Phase 4: count the year by when the person acted, from the to-do "Fetch likes from the account's like records". Run `/execute-plan .agents/plans/wrapped-2026`.
