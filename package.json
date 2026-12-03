@@ -35,7 +35,8 @@
 		"local:server": "pnpm run dev",
 		"local": "pnpm run --stream \"/^local:.*/\"",
 		"deploy": "netlify deploy --no-build --prod --site skywrapped",
-		"lint-staged": "lint-staged"
+		"lint-staged": "lint-staged",
+		"user:delete": "node bin/delete-user-data.ts"
 	},
 	"devDependencies": {
 		"@atproto-labs/handle-resolver-node": "^0.2.20",

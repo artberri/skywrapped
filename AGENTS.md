@@ -36,6 +36,10 @@ Each year's design is an edition (see [docs/GLOSSARY.md](docs/GLOSSARY.md)) with
 
 `CURRENT_YEAR` in `src/lib/server/constants.ts` is the year `/api/calculate` builds a Wrapped for, and `/calculate` sends the user to `/<CURRENT_YEAR>/<handle>` when it's done. To launch a new edition, build its folders first (its pages are reachable only by URL until the switch), then set `CURRENT_YEAR` together with the home page and the calculating screen in one commit.
 
+## Deleting a user's data
+
+For a GDPR erasure request, run `pnpm run user:delete <handle-or-did>` (`bin/delete-user-data.ts`) from your machine. It reads only `.env.prod` (git-ignored; pass `--env <file>` for another), prints the database host and what it would delete (the account's Wrappeds for every year and its OAuth session), and deletes only with `--yes`. Its crew entries in other people's Wrappeds are counted but not changed.
+
 ## Database schema changes
 
 1. Edit `src/lib/server/db/schema.ts`.
