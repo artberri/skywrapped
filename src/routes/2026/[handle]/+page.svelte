@@ -1,0 +1,426 @@
+<script lang="ts">
+	import { page } from "$app/state";
+	import Logo from "#lib/components/2026/Logo.svelte";
+	import Rings from "#lib/components/2026/Rings.svelte";
+	import { downloadSlide } from "#lib/components/2026/downloadSlide.ts";
+	import ActivitySlide from "#lib/components/2026/slides/ActivitySlide.svelte";
+	import IntroSlide from "#lib/components/2026/slides/IntroSlide.svelte";
+	import ProfileSlide from "#lib/components/2026/slides/ProfileSlide.svelte";
+	import { themes } from "#lib/components/2026/themes.ts";
+	import type { Attachment } from "svelte/attachments";
+	import type { PageProps } from "./$types";
+
+	let { data }: PageProps = $props();
+	let wrapped = $derived(data.wrapped);
+
+	let allSlides = $derived([
+		{ type: "intro", component: IntroSlide, show: true },
+		{ type: "profile", component: ProfileSlide, show: true },
+		{ type: "activity", component: ActivitySlide, show: true },
+	]);
+	let slides = $derived(allSlides.filter((slide) => slide.show));
+
+	let current = $state(0);
+	let currentSlide = $derived(slides[current]);
+	let isFirst = $derived(current === 0);
+	let isLast = $derived(current === slides.length - 1);
+
+	let slideElement: HTMLElement | undefined;
+	let downloading = $state(false);
+	let copied = $state(false);
+
+	const title = $derived(`${wrapped.displayName || wrapped.handle}'s year on Bluesky - Sky Wrapped`);
+	const description = $derived(
+		`${wrapped.displayName || wrapped.handle}'s year on Bluesky. You can also get your own Bluesky Wrapped! Discover your personalized year in review with top posts, favorite moments, and social stats from your Bluesky activity.`,
+	);
+
+	function next() {
+		if (current < slides.length - 1) {
+			current += 1;
+		}
+	}
+
+	function prev() {
+		if (current > 0) {
+			current -= 1;
+		}
+	}
+
+	function onKeyDown(event: KeyboardEvent) {
+		if (event.altKey || event.ctrlKey || event.metaKey) {
+			return;
+		}
+		if (event.key === "ArrowRight") {
+			next();
+		} else if (event.key === "ArrowLeft") {
+			prev();
+		}
+	}
+
+	// A horizontal swipe moves between slides; a vertical one is left to the browser.
+	const swipe: Attachment<HTMLElement> = (node) => {
+		let startX = 0;
+		let startY = 0;
+		const onStart = (event: TouchEvent) => {
+			startX = event.touches[0]?.clientX ?? 0;
+			startY = event.touches[0]?.clientY ?? 0;
+		};
+		const onEnd = (event: TouchEvent) => {
+			const touch = event.changedTouches[0];
+			if (!touch) {
+				return;
+			}
+			const dx = touch.clientX - startX;
+			const dy = touch.clientY - startY;
+			if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy)) {
+				if (dx < 0) {
+					next();
+				} else {
+					prev();
+				}
+			}
+		};
+		node.addEventListener("touchstart", onStart, { passive: true });
+		node.addEventListener("touchend", onEnd, { passive: true });
+		return () => {
+			node.removeEventListener("touchstart", onStart);
+			node.removeEventListener("touchend", onEnd);
+		};
+	};
+
+	// Keeps the slide element for the download.
+	const keepSlide: Attachment<HTMLElement> = (node) => {
+		slideElement = node;
+		return () => {
+			slideElement = undefined;
+		};
+	};
+
+	async function download() {
+		if (!slideElement || downloading) {
+			return;
+		}
+		downloading = true;
+		try {
+			await downloadSlide(slideElement, `${wrapped.handle}-${currentSlide?.type ?? "slide"}-${wrapped.year}`);
+		} finally {
+			downloading = false;
+		}
+	}
+
+	async function share() {
+		const url = new URL(`/2026/${wrapped.handle}`, page.url.origin).href;
+		if (navigator.share) {
+			try {
+				await navigator.share({ title, url });
+			} catch {
+				// The person closed the share sheet.
+			}
+			return;
+		}
+		await navigator.clipboard.writeText(url);
+		copied = true;
+		setTimeout(() => (copied = false), 2000);
+	}
+</script>
+
+<svelte:head>
+	<title>{title}</title>
+	<meta name="description" content={description} />
+	<meta itemprop="name" content={title} />
+	<meta itemprop="description" content={description} />
+	<meta itemprop="image" content="https://skywrapped.app/og.png" />
+	<meta property="og:title" content={title} />
+	<meta property="og:description" content={description} />
+	<meta property="og:image" content="https://skywrapped.app/og.png" />
+	<meta property="og:image:width" content="1200" />
+	<meta property="og:image:height" content="628" />
+</svelte:head>
+
+<svelte:window onkeydown={onKeyDown} />
+
+<div class="page">
+	<div class="sw26-bg desktop-only" aria-hidden="true">
+		<Rings theme={themes.violet} y={0} sy={0.55} opacity={0.45} />
+		<Rings theme={themes.violet} y={100} sy={0.55} opacity={0.45} />
+	</div>
+	<div class="page-logo desktop-only">
+		<Logo size={28} textSize={16} />
+	</div>
+
+	<main class="stage">
+		<button class="iconbtn side desktop-only" aria-label="Previous slide" disabled={isFirst} onclick={prev}>
+			<svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
+		</button>
+
+		<div class="slide" {@attach keepSlide} {@attach swipe}>
+			{#if currentSlide}
+				<currentSlide.component {wrapped} />
+			{/if}
+
+			<div class="tapzones" data-ui-overlay>
+				<button tabindex="-1" aria-label="Previous slide" disabled={isFirst} onclick={prev}></button>
+				<button tabindex="-1" aria-label="Next slide" disabled={isLast} onclick={next}></button>
+			</div>
+
+			<div class="top">
+				<div class="progress" data-ui-overlay>
+					{#each slides as slide, index (slide.type)}
+						<div class={["segment", index <= current && "seen"]}></div>
+					{/each}
+				</div>
+				<div class="top-row">
+					<Logo />
+					<button
+						class="iconbtn"
+						aria-label="Download slide as image"
+						disabled={downloading}
+						onclick={download}
+						data-ui-overlay
+					>
+						<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+							<path d="M12 3v12" /><path d="m7 10 5 5 5-5" /><path d="M5 21h14" />
+						</svg>
+					</button>
+				</div>
+			</div>
+
+			<div class="bottom" data-ui-overlay>
+				<span class="counter">{current + 1} / {slides.length}</span>
+				<button class="pill" onclick={share}>
+					<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+						<path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" /><path d="m16 6-4-4-4 4" /><path d="M12 2v13" />
+					</svg>
+					{copied ? "Link copied" : "Share this slide"}
+				</button>
+				<div class="next">
+					{#if !isLast}
+						<button class="iconbtn" aria-label="Next slide" onclick={next}>
+							<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+								<path d="M5 12h14" /><path d="m12 5 7 7-7 7" />
+							</svg>
+						</button>
+					{/if}
+				</div>
+			</div>
+		</div>
+
+		<button class="iconbtn side desktop-only" aria-label="Next slide" disabled={isLast} onclick={next}>
+			<svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
+		</button>
+	</main>
+
+	<p class="hint desktop-only">Use ← and → to move between slides</p>
+</div>
+
+<style>
+	.page {
+		/* app.css sets the font on every element through this variable. */
+		--font-sans: "Figtree", system-ui, -apple-system, sans-serif;
+		position: fixed;
+		inset: 0;
+		overflow: hidden;
+		background: #0e0c16;
+		color: #f4f1fa;
+		-webkit-font-smoothing: antialiased;
+	}
+
+	.stage {
+		position: absolute;
+		inset: 0;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 32px;
+	}
+
+	/* On a phone the slide fills the screen; from 768 px it is a phone-sized card. */
+	.slide {
+		position: relative;
+		width: 100%;
+		height: 100dvh;
+		overflow: hidden;
+		background: #0e0c16;
+		container-type: size;
+		/* The slide's unit: 1px on the 390×844 design, less on a narrower or shorter slide. */
+		--u: min(calc(100cqi / 390), calc(100cqh / 844));
+	}
+
+	@media (min-width: 768px) {
+		.slide {
+			--card-height: min(844px, calc(100dvh - 56px));
+			flex-shrink: 0;
+			height: var(--card-height);
+			width: calc(var(--card-height) * 390 / 844);
+			border-radius: 28px;
+			box-shadow:
+				0 30px 80px rgba(0, 0, 0, 0.6),
+				0 0 0 1px rgba(244, 241, 250, 0.1);
+		}
+
+		.tapzones {
+			display: none;
+		}
+	}
+
+	.page-logo {
+		position: absolute;
+		left: 32px;
+		top: 28px;
+		z-index: 3;
+	}
+
+	.hint {
+		position: absolute;
+		right: 32px;
+		bottom: 28px;
+		margin: 0;
+		z-index: 3;
+		font-size: 13px;
+		color: #c9c3d6;
+	}
+
+	.tapzones {
+		position: absolute;
+		inset: 0;
+		z-index: 1;
+		display: flex;
+	}
+
+	.tapzones button {
+		flex: 1;
+		border: 0;
+		padding: 0;
+		background: none;
+		-webkit-tap-highlight-color: transparent;
+	}
+
+	.tapzones button:last-child {
+		flex: 2;
+	}
+
+	.top {
+		position: absolute;
+		top: 0;
+		left: 0;
+		right: 0;
+		z-index: 5;
+		padding: calc(14px + env(safe-area-inset-top)) 16px 0;
+		display: flex;
+		flex-direction: column;
+		gap: 10px;
+	}
+
+	.progress {
+		display: flex;
+		gap: 4px;
+	}
+
+	.segment {
+		flex: 1;
+		height: 3px;
+		border-radius: 3px;
+		background: rgba(244, 241, 250, 0.22);
+	}
+
+	.segment.seen {
+		background: #f4f1fa;
+	}
+
+	.top-row {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+	}
+
+	.bottom {
+		position: absolute;
+		left: 0;
+		right: 0;
+		bottom: 0;
+		z-index: 5;
+		padding: 0 16px calc(22px + env(safe-area-inset-bottom));
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+	}
+
+	.counter {
+		width: 64px;
+		font-size: 13px;
+		font-weight: 700;
+		color: #c9c3d6;
+	}
+
+	.next {
+		width: 64px;
+		display: flex;
+		justify-content: flex-end;
+	}
+
+	svg {
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 2;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+
+	.iconbtn {
+		width: 44px;
+		height: 44px;
+		border-radius: 50%;
+		border: 1px solid rgba(244, 241, 250, 0.14);
+		background: rgba(14, 12, 22, 0.55);
+		color: #f4f1fa;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		-webkit-backdrop-filter: blur(10px);
+		backdrop-filter: blur(10px);
+		cursor: pointer;
+		padding: 0;
+		flex-shrink: 0;
+	}
+
+	.iconbtn.side {
+		position: relative;
+		z-index: 3;
+		width: 56px;
+		height: 56px;
+	}
+
+	.iconbtn:disabled {
+		opacity: 0.35;
+		cursor: default;
+	}
+
+	.pill {
+		height: 48px;
+		padding: 0 22px;
+		border-radius: 999px;
+		border: 0;
+		background: #f4f1fa;
+		color: #0e0c16;
+		font: 700 15px "Figtree", system-ui, sans-serif;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: 8px;
+		cursor: pointer;
+		white-space: nowrap;
+	}
+
+	.iconbtn:focus-visible,
+	.pill:focus-visible {
+		outline: 2px solid #a99bff;
+		outline-offset: 2px;
+	}
+
+	/* Last, so it wins over the display of .iconbtn and the background. */
+	@media (max-width: 767.98px) {
+		.desktop-only {
+			display: none;
+		}
+	}
+</style>
