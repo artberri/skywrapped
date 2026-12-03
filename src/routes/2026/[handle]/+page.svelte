@@ -2,7 +2,7 @@
 	import { page } from "$app/state";
 	import Logo from "#lib/components/2026/Logo.svelte";
 	import Rings from "#lib/components/2026/Rings.svelte";
-	import { downloadSlide } from "#lib/components/2026/downloadSlide.ts";
+	import { captureSlide, downloadSlide, imageFile, saveImage } from "#lib/components/2026/downloadSlide.ts";
 	import ActivityByDaySlide from "#lib/components/2026/slides/ActivityByDaySlide.svelte";
 	import ActivitySlide from "#lib/components/2026/slides/ActivitySlide.svelte";
 	import BestTimeSlide from "#lib/components/2026/slides/BestTimeSlide.svelte";
@@ -51,7 +51,9 @@
 
 	let slideElement: HTMLElement | undefined;
 	let downloading = $state(false);
-	let copied = $state(false);
+	let sharing = $state(false);
+	// What the share button says for a moment after it saved the image and copied the link.
+	let shareLabel = $state("");
 	// A short message for a download or copy that failed, shown above the bottom bar.
 	let notice = $state("");
 	let noticeTimer: ReturnType<typeof setTimeout> | undefined;
@@ -129,7 +131,7 @@
 		}
 		downloading = true;
 		try {
-			await downloadSlide(slideElement, `${wrapped.handle}-${currentSlide?.type ?? "slide"}-${wrapped.year}`);
+			await downloadSlide(slideElement, filename());
 		} catch (error) {
 			console.error("Could not save the slide as an image", error);
 			showNotice("Couldn't save the image");
@@ -138,24 +140,58 @@
 		}
 	}
 
+	function filename(): string {
+		return `${wrapped.handle}-${currentSlide?.type ?? "slide"}-${wrapped.year}`;
+	}
+
+	// Shares the slide's image with the link where the browser can share files; elsewhere saves the
+	// image and copies the link.
 	async function share() {
+		if (!slideElement || sharing) {
+			return;
+		}
+		sharing = true;
 		const url = new URL(`/2026/${wrapped.handle}`, page.url.origin).href;
-		if (navigator.share) {
-			try {
-				await navigator.share({ title, url });
-			} catch {
-				// The person closed the share sheet.
-			}
-			return;
-		}
 		try {
-			await navigator.clipboard.writeText(url);
-		} catch {
-			showNotice("Couldn't copy the link");
-			return;
+			let image: string;
+			try {
+				image = await captureSlide(slideElement);
+			} catch (error) {
+				console.error("Could not capture the slide as an image", error);
+				showNotice("Couldn't make the image");
+				return;
+			}
+			const file = await imageFile(image, filename());
+			if (navigator.canShare?.({ files: [file] })) {
+				try {
+					await navigator.share({ files: [file], title, url });
+					return;
+				} catch (error) {
+					if (error instanceof DOMException && error.name === "AbortError") {
+						// The person closed the share sheet.
+						return;
+					}
+					// The share sheet refused, for example because the capture outlasted the tap: fall
+					// back to saving and copying.
+					console.error("Could not share the slide", error);
+				}
+			}
+			saveImage(image, filename());
+			try {
+				await navigator.clipboard.writeText(url);
+			} catch {
+				showNotice("Image saved, but couldn't copy the link");
+				return;
+			}
+			flashShareLabel("Image saved, link copied");
+		} finally {
+			sharing = false;
 		}
-		copied = true;
-		setTimeout(() => (copied = false), 2000);
+	}
+
+	function flashShareLabel(label: string) {
+		shareLabel = label;
+		setTimeout(() => (shareLabel = ""), 2500);
 	}
 
 	function showNotice(message: string) {
@@ -232,11 +268,11 @@
 			{#if !isLast}
 				<div class="bottom" data-ui-overlay>
 					<span class="counter">{current + 1} / {slides.length}</span>
-					<button class="pill" onclick={share}>
+					<button class="pill" disabled={sharing} onclick={share}>
 						<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
 							<path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" /><path d="m16 6-4-4-4 4" /><path d="M12 2v13" />
 						</svg>
-						{copied ? "Link copied" : "Share this slide"}
+						{shareLabel || "Share this slide"}
 					</button>
 					<div class="next">
 						<button class="iconbtn" aria-label="Next slide" onclick={next}>
@@ -467,6 +503,10 @@
 		gap: 8px;
 		cursor: pointer;
 		white-space: nowrap;
+	}
+
+	.pill:disabled {
+		cursor: progress;
 	}
 
 	.iconbtn:focus-visible,

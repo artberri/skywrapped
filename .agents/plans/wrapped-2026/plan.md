@@ -211,9 +211,9 @@ Launch the 2026 edition of Sky Wrapped with the new design: home, calculating sc
 
 - [x] Add Emojis, Engagement, TopPost, Crew and Outro slides in `src/lib/components/2026/slides/` and register them with the 2025 `show` rules plus B7's no-activity rule. Beyond the canvas: on a slide under 760 px tall (375×667, the 1366×768 card) the crew's avatar pile is a fifth smaller and the Outro's card header lower, so the list and the buttons fit.
 - [x] The Outro builds the summary card (top crew, top hashtags, likes received, active days) and carries the share buttons in place of the bottom bar.
-- [ ] Make "Share this slide" share the slide image (B15): split `downloadSlide.ts` so the capture returns the image, share it as a PNG file with the link through `navigator.share` when `navigator.canShare({ files })` allows, and otherwise download it and copy the link with a short "Image saved, link copied" label.
+- [x] Make "Share this slide" share the slide image (B15): split `downloadSlide.ts` so the capture returns the image, share it as a PNG file with the link through `navigator.share` when `navigator.canShare({ files })` allows, and otherwise download it and copy the link with a short "Image saved, link copied" label.
 - [x] Top post: keep `linkifyText`'s links and the link to the post; show the post's image when there is one. The 2026 slide splits the text on the same URL pattern and renders the links itself, as `svelte-autofixer` rejects `{@html}`.
-- [ ] Run `svelte-autofixer` on every new Svelte file.
+- [x] Run `svelte-autofixer` on every new Svelte file.
 
 **Verify:**
 
