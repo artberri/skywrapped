@@ -230,10 +230,10 @@
 	<meta name="description" content={description} />
 	<meta itemprop="name" content={title} />
 	<meta itemprop="description" content={description} />
-	<meta itemprop="image" content="https://skywrapped.app/og.png" />
+	<meta itemprop="image" content="https://skywrapped.app/2026/{wrapped.handle}/og.png" />
 	<meta property="og:title" content={title} />
 	<meta property="og:description" content={description} />
-	<meta property="og:image" content="https://skywrapped.app/og.png" />
+	<meta property="og:image" content="https://skywrapped.app/2026/{wrapped.handle}/og.png" />
 	<meta property="og:image:width" content="1200" />
 	<meta property="og:image:height" content="628" />
 </svelte:head>
