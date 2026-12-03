@@ -12,6 +12,7 @@
 	import HashtagsSlide from "#lib/components/2026/slides/HashtagsSlide.svelte";
 	import IntroSlide from "#lib/components/2026/slides/IntroSlide.svelte";
 	import LanguagesSlide from "#lib/components/2026/slides/LanguagesSlide.svelte";
+	import OutroSlide from "#lib/components/2026/slides/OutroSlide.svelte";
 	import PosterTypeSlide from "#lib/components/2026/slides/PosterTypeSlide.svelte";
 	import ProfileSlide from "#lib/components/2026/slides/ProfileSlide.svelte";
 	import TopPostSlide from "#lib/components/2026/slides/TopPostSlide.svelte";
@@ -39,6 +40,7 @@
 		{ type: "engagement", component: EngagementSlide, show: true },
 		{ type: "top-post", component: TopPostSlide, show: wrapped.topPost !== undefined },
 		{ type: "crew", component: CrewSlide, show: wrapped.connections.length > 0 },
+		{ type: "outro", component: OutroSlide, show: true },
 	]);
 	let slides = $derived(allSlides.filter((slide) => slide.show));
 
@@ -226,24 +228,25 @@
 
 			<p class="notice" role="status" data-ui-overlay>{notice}</p>
 
-			<div class="bottom" data-ui-overlay>
-				<span class="counter">{current + 1} / {slides.length}</span>
-				<button class="pill" onclick={share}>
-					<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
-						<path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" /><path d="m16 6-4-4-4 4" /><path d="M12 2v13" />
-					</svg>
-					{copied ? "Link copied" : "Share this slide"}
-				</button>
-				<div class="next">
-					{#if !isLast}
+			<!-- The last slide carries its own share buttons. -->
+			{#if !isLast}
+				<div class="bottom" data-ui-overlay>
+					<span class="counter">{current + 1} / {slides.length}</span>
+					<button class="pill" onclick={share}>
+						<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+							<path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" /><path d="m16 6-4-4-4 4" /><path d="M12 2v13" />
+						</svg>
+						{copied ? "Link copied" : "Share this slide"}
+					</button>
+					<div class="next">
 						<button class="iconbtn" aria-label="Next slide" onclick={next}>
 							<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
 								<path d="M5 12h14" /><path d="m12 5 7 7-7 7" />
 							</svg>
 						</button>
-					{/if}
+					</div>
 				</div>
-			</div>
+			{/if}
 		</div>
 
 		<button class="iconbtn side desktop-only" aria-label="Next slide" disabled={isLast} onclick={next}>

@@ -5,15 +5,17 @@
 		/** The slide's moving background: Rings, Liquid or Tunnel. */
 		background: Snippet;
 		children: Snippet;
+		/** Reaches down to the bottom of the slide, for the last slide, which has no bottom bar. */
+		full?: boolean;
 	}
 
-	let { background, children }: Props = $props();
+	let { background, children, full = false }: Props = $props();
 </script>
 
 <div class="sw26-bg" aria-hidden="true">
 	{@render background()}
 </div>
-<div class="content">
+<div class={["content", full && "full"]}>
 	{@render children()}
 </div>
 
@@ -31,6 +33,11 @@
 		flex-direction: column;
 		/* Taps go through to the page's tap zones; links opt back in. */
 		pointer-events: none;
+	}
+
+	.content.full {
+		top: calc(92px + env(safe-area-inset-top));
+		bottom: calc(20px + env(safe-area-inset-bottom));
 	}
 
 	.content :global(:is(p, h1, h2, dt, dd)) {
