@@ -54,6 +54,9 @@
 	let sharing = $state(false);
 	// What the share button says for a moment after it saved the image and copied the link.
 	let shareLabel = $state("");
+	let shareLabelTimer: ReturnType<typeof setTimeout> | undefined;
+	// While an image of the slide is made the slide stays put, so the image and its name match.
+	let busy = $derived(downloading || sharing);
 	// A short message for a download or copy that failed, shown above the bottom bar.
 	let notice = $state("");
 	let noticeTimer: ReturnType<typeof setTimeout> | undefined;
@@ -64,15 +67,21 @@
 	);
 
 	function next() {
-		if (current < slides.length - 1) {
-			current += 1;
+		if (!busy && current < slides.length - 1) {
+			goTo(current + 1);
 		}
 	}
 
 	function prev() {
-		if (current > 0) {
-			current -= 1;
+		if (!busy && current > 0) {
+			goTo(current - 1);
 		}
+	}
+
+	function goTo(index: number) {
+		current = index;
+		clearTimeout(shareLabelTimer);
+		shareLabel = "";
 	}
 
 	function onKeyDown(event: KeyboardEvent) {
@@ -126,7 +135,7 @@
 	};
 
 	async function download() {
-		if (!slideElement || downloading) {
+		if (!slideElement || busy) {
 			return;
 		}
 		downloading = true;
@@ -147,22 +156,28 @@
 	// Shares the slide's image with the link where the browser can share files; elsewhere saves the
 	// image and copies the link.
 	async function share() {
-		if (!slideElement || sharing) {
+		if (!slideElement || busy) {
 			return;
 		}
 		sharing = true;
+		const name = filename();
 		const url = new URL(`/2026/${wrapped.handle}`, page.url.origin).href;
+		// Decided before the image is made, while the tap still counts: Safari lets a page write to
+		// the clipboard only then, so a browser that can't share files gets the link copied right away.
+		const canShareFiles = navigator.canShare?.({ files: [new File([], `${name}.png`, { type: "image/png" })] }) ?? false;
+		const copying = canShareFiles ? undefined : copyLink(url);
 		try {
 			let image: string;
+			let file: File;
 			try {
 				image = await captureSlide(slideElement);
+				file = await imageFile(image, name);
 			} catch (error) {
-				console.error("Could not capture the slide as an image", error);
+				console.error("Could not make an image of the slide", error);
 				showNotice("Couldn't make the image");
 				return;
 			}
-			const file = await imageFile(image, filename());
-			if (navigator.canShare?.({ files: [file] })) {
+			if (canShareFiles) {
 				try {
 					await navigator.share({ files: [file], title, url });
 					return;
@@ -171,15 +186,13 @@
 						// The person closed the share sheet.
 						return;
 					}
-					// The share sheet refused, for example because the capture outlasted the tap: fall
-					// back to saving and copying.
+					// The share sheet refused, for example because making the image outlasted the tap:
+					// save it and try to copy the link instead.
 					console.error("Could not share the slide", error);
 				}
 			}
-			saveImage(image, filename());
-			try {
-				await navigator.clipboard.writeText(url);
-			} catch {
+			saveImage(image, name);
+			if (!(await (copying ?? copyLink(url)))) {
 				showNotice("Image saved, but couldn't copy the link");
 				return;
 			}
@@ -189,9 +202,20 @@
 		}
 	}
 
+	// Starts writing to the clipboard at once, before its first await.
+	async function copyLink(url: string): Promise<boolean> {
+		try {
+			await navigator.clipboard.writeText(url);
+			return true;
+		} catch {
+			return false;
+		}
+	}
+
 	function flashShareLabel(label: string) {
 		shareLabel = label;
-		setTimeout(() => (shareLabel = ""), 2500);
+		clearTimeout(shareLabelTimer);
+		shareLabelTimer = setTimeout(() => (shareLabel = ""), 2500);
 	}
 
 	function showNotice(message: string) {
@@ -251,7 +275,7 @@
 					<button
 						class="iconbtn"
 						aria-label="Download slide as image"
-						disabled={downloading}
+						disabled={busy}
 						onclick={download}
 						data-ui-overlay
 					>
@@ -262,13 +286,13 @@
 				</div>
 			</div>
 
-			<p class="notice" role="status" data-ui-overlay>{notice}</p>
+			<p class={["notice", isLast && "above-outro"]} role="status" data-ui-overlay>{notice}</p>
 
 			<!-- The last slide carries its own share buttons. -->
 			{#if !isLast}
 				<div class="bottom" data-ui-overlay>
 					<span class="counter">{current + 1} / {slides.length}</span>
-					<button class="pill" disabled={sharing} onclick={share}>
+					<button class="pill" disabled={busy} onclick={share}>
 						<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
 							<path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" /><path d="m16 6-4-4-4 4" /><path d="M12 2v13" />
 						</svg>
@@ -437,6 +461,11 @@
 		font-weight: 600;
 		color: #ffb4a8;
 		pointer-events: none;
+	}
+
+	/* The last slide has no bottom bar; its own buttons take that place. */
+	.notice.above-outro {
+		bottom: calc(210px + env(safe-area-inset-bottom));
 	}
 
 	.counter {
