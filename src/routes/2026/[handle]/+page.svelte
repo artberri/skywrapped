@@ -3,8 +3,13 @@
 	import Logo from "#lib/components/2026/Logo.svelte";
 	import Rings from "#lib/components/2026/Rings.svelte";
 	import { downloadSlide } from "#lib/components/2026/downloadSlide.ts";
+	import ActivityByDaySlide from "#lib/components/2026/slides/ActivityByDaySlide.svelte";
 	import ActivitySlide from "#lib/components/2026/slides/ActivitySlide.svelte";
+	import BestTimeSlide from "#lib/components/2026/slides/BestTimeSlide.svelte";
+	import HashtagsSlide from "#lib/components/2026/slides/HashtagsSlide.svelte";
 	import IntroSlide from "#lib/components/2026/slides/IntroSlide.svelte";
+	import LanguagesSlide from "#lib/components/2026/slides/LanguagesSlide.svelte";
+	import PosterTypeSlide from "#lib/components/2026/slides/PosterTypeSlide.svelte";
 	import ProfileSlide from "#lib/components/2026/slides/ProfileSlide.svelte";
 	import { themes } from "#lib/components/2026/themes.ts";
 	import type { Attachment } from "svelte/attachments";
@@ -17,6 +22,11 @@
 		{ type: "intro", component: IntroSlide, show: true },
 		{ type: "profile", component: ProfileSlide, show: true },
 		{ type: "activity", component: ActivitySlide, show: true },
+		{ type: "poster-type", component: PosterTypeSlide, show: true },
+		{ type: "best-time", component: BestTimeSlide, show: true },
+		{ type: "activity-by-day", component: ActivityByDaySlide, show: true },
+		{ type: "languages", component: LanguagesSlide, show: wrapped.languages.length > 0 },
+		{ type: "hashtags", component: HashtagsSlide, show: wrapped.hashtags.length > 0 },
 	]);
 	let slides = $derived(allSlides.filter((slide) => slide.show));
 
