@@ -11,6 +11,7 @@
 	import '@fontsource/figtree/800.css';
 	import { onMount } from 'svelte';
 	import '../app.css';
+	import '#lib/components/2026/backgrounds.css';
 	import type { LayoutProps } from './$types';
 
 	let { children }: LayoutProps = $props();
