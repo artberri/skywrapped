@@ -12,7 +12,8 @@ export default defineConfig({
 			preprocess: vitePreprocess(),
 			adapter: adapter(),
 		}),
-		sveltekitOG(),
+		// Inline the wasm as base64: Netlify's function bundler has no loader for `.wasm` imports.
+		sveltekitOG({ esmImport: false }),
 	],
 	server: {
 		host: "127.0.0.1",
