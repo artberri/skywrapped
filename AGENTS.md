@@ -38,7 +38,7 @@ Each year's design is an edition (see [docs/GLOSSARY.md](docs/GLOSSARY.md)) with
 
 ## Deleting a user's data
 
-For a GDPR erasure request, run `pnpm run user:delete <handle-or-did>` (`bin/delete-user-data.ts`) from your machine. It reads only `.env.prod` (git-ignored; pass `--env <file>` for another), prints the database host and what it would delete (the account's Wrappeds for every year and its OAuth session), and deletes only with `--yes`. Its crew entries in other people's Wrappeds are counted but not changed.
+For a GDPR erasure request, the user runs `pnpm run user:delete <handle-or-did>` (`bin/delete-user-data.ts`; how to run it: README.md, "Deleting a user's data"). It reads only `.env.prod` (`--env <file>` for another), deletes the account's Wrappeds for every year and its OAuth session, and with `--scrub-crew` removes it from the crew of other people's Wrappeds, matched by handle or by the DID in the avatar URL. It is a dry run unless given `--yes`. Never run it against production yourself.
 
 ## Database schema changes
 

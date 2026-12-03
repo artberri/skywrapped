@@ -107,6 +107,41 @@ pnpm run deploy
 
 **Note**: Ensure all required environment variables are set in your Netlify dashboard before deploying.
 
+## Deleting a user's data
+
+When someone asks for their data to be deleted (a GDPR erasure request), run `pnpm run user:delete` from your machine against the production database. It deletes the account's Wrappeds for every year and its sign-in session, and with `--scrub-crew` removes the account from the crew lists in other people's Wrappeds.
+
+1. **Create `.env.prod`** in the project root with the production database credentials (git ignores it):
+
+   ```sh
+   DATABASE_URL=libsql://<your-database>.turso.io
+   DATABASE_AUTH_TOKEN=<token>
+   ```
+
+   Only this file is read, never your shell's environment. Use `--env <file>` to point at another one, such as `--env .env` for the local database.
+
+2. **Do a dry run** with their handle or, better, their DID (handles can change hands):
+
+   ```sh
+   pnpm run user:delete @someone.bsky.social --scrub-crew
+   ```
+
+   It changes nothing and prints the database host, the account's DID and every handle it was stored under, its Wrappeds, its sessions, and how many other Wrappeds list it in their crew. Check the DID and handles match the person who asked.
+
+3. **Delete**, with the same command plus `--yes`:
+
+   ```sh
+   pnpm run user:delete @someone.bsky.social --scrub-crew --yes
+   ```
+
+   Every change runs in one transaction: either all of it lands or none does. Running it again shows "Nothing stored", which confirms the deletion.
+
+Good to know:
+
+- Without `--scrub-crew`, other people's Wrappeds keep the account in their crew (handle, display name and avatar).
+- Crew entries are matched by every handle the account was stored under and by the DID in their avatar URL. For someone who never made a Wrapped, pass their handle, not only their DID.
+- Backups (Turso point-in-time restore), Netlify's function logs and cached pages keep their copies until those expire.
+
 ## License
 
     Sky Wrapped - Personalized year-in-review application for Bluesky users
