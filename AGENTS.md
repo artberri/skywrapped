@@ -24,7 +24,7 @@ Open the app at `http://127.0.0.1:5173`, never `localhost`: Bluesky OAuth fails 
 1. `src/hooks.server.ts` creates one `AppContext` (`src/lib/server/context.ts`) and puts it on `locals.ctx` for every request. Routes under `/calculate` also need an ATProto OAuth session; the hook puts its `Agent` on `locals.agent` or redirects to `/`.
 2. `/calculate` opens a Server-Sent Events stream from `src/routes/api/calculate/+server.ts`. It fetches the user's feed, profile, followers, follows, likes and bookmarks through `BlueskyClient`, sending one progress event per step, then passes them to `calculateWrapped` (`src/lib/server/calculateWrapped.ts`), a pure function that returns the `Wrapped` domain object.
 3. The `Wrapped` is saved as one JSON column in the `wrapped` table, keyed by DID and year, with a unique index on handle and year. A stored Wrapped younger than 24 hours is reused instead of being recalculated.
-4. `/calculate` then sends the user to `/<year>/[handle]`, which loads the Wrapped of its edition's year by handle and shows the slides. `/2025/[handle]/og.png` renders the 2025 share image from the same data; `/2026/[handle]` uses the site's `/og.png` for now.
+4. `/calculate` then sends the user to `/<year>/[handle]`, which loads the Wrapped of its edition's year by handle and shows the slides. `/<year>/[handle]/og.png` renders that edition's share image from the same data.
 
 Server code reaches the database only through repository interfaces in `src/lib/server/domain/`, implemented in `src/lib/server/db/` and wired up in `AppContext`.
 

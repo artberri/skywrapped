@@ -15,7 +15,7 @@ It doesn't replace `pnpm run qa` (svelte-check, type-aware oxlint and the unit t
 ## When the diff touches the `Wrapped` data
 
 - **A new `Wrapped` field is read as optional everywhere.** Wrappeds saved before the change lack it until they are recalculated; slides use their `show` flag to hide when it is missing. (`AGENTS.md`)
-- **A year change updates both places.** `CURRENT_YEAR` in `src/lib/server/constants.ts`, and the literal `2025` in the route folder, the redirect in `src/routes/calculate/+page.svelte` and the og:image URLs. (`AGENTS.md`)
+- **A past edition stays frozen.** The diff changes nothing under a past edition's `src/routes/<year>/` or `src/lib/components/<year>/`, and a new edition launches by setting `CURRENT_YEAR` together with the home page and the calculating screen. (`AGENTS.md`, "Editions")
 
 ## When the diff touches the database
 
