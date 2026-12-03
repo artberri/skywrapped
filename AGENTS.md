@@ -56,6 +56,7 @@ The Svelte MCP server is configured in `.mcp.json` (Claude Code) and `.cursor/mc
 
 ## Review docs
 
+- [docs/GLOSSARY.md](docs/GLOSSARY.md): the agreed names for the domain concepts and the identifiers the code uses for them. Use each term as written there.
 - [docs/FOOTGUNS.md](docs/FOOTGUNS.md): runtime traps that pass review and type checks. Read it before changing auth, environment variables or routes.
 - [docs/KNOWN_NON_ISSUES.md](docs/KNOWN_NON_ISSUES.md): patterns that look wrong but are deliberate. Read it before "fixing" one, or acting on a review comment that matches.
 - [docs/PRE_PR_REVIEW.md](docs/PRE_PR_REVIEW.md): the checklist to run against your diff before pushing to `main`, which deploys.
