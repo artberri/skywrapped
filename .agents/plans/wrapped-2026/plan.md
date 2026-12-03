@@ -20,6 +20,7 @@ Launch the 2026 edition of Sky Wrapped with the new design: home, calculating sc
 - **B12.** The share buttons on the last 2026 slide share or copy `/2026/<handle>`, and "Make yours" goes to the home page. — _proved by:_
 - **B13.** Every 2026 slide fits on screen from 375×667 up, and the desktop card fits a 1366×768 window. — _proved by:_ manual check (phase 3, slides 1–3): Claude in Playwright-driven Chrome at 390×844, 375×667, 1366×768 and 1440×900, the user on desktop and a real phone (overflow measured); slides 4–13 in phases 4–5.
 - **B14.** Counts under 100,000 show exactly ("18,450"); from 100,000 up they show compact ("123K", "1.2M"). Long names, handles and hashtags wrap or end in "…", never past the edge of the slide or the share image. — _proved by:_ counts: `src/lib/components/2026/formatCount.test.ts`, "formatCount shows … exactly / compact"; wrapping: manual check (phase 3, Claude): a 40-character name wraps on the intro slide, 1,234,567 followers shows "1.2M"; hashtags and share image in phases 4 and 7.
+- **B15.** "Share this slide" on a 2026 slide shares the image of that slide (as "Download slide" saves it) with the `/2026/<handle>` link, where the browser can share files; elsewhere it downloads the image, copies the link and says so. — _proved by:_
 
 ## Context
 
@@ -79,7 +80,7 @@ Launch the 2026 edition of Sky Wrapped with the new design: home, calculating sc
 | 6   | Motion on phones: blurred layers bigger than the screen repaint every frame. Check on a real mid-range phone; fallback is less blur and fewer rings on small screens.                                                                                                    | Audit           | Phase 3 | Resolved: smooth on the user's phone (phase 3)                                             |
 | 7   | A Wrapped made in early December misses the rest of the month until recalculated after 24 hours, as in 2025.                                                                                                                                                             | Audit           | —       | Deferred: existing behaviour, outside this plan                                            |
 | 8   | Time and day stats are in the server's UTC, as in 2025.                                                                                                                                                                                                                  | Audit           | —       | Deferred: existing behaviour, outside this plan                                            |
-| 9   | "Share this slide" shares the `/2026/<handle>` link (share sheet, or copy). 2025 had no per-slide share, only a link on the last slide. Sharing the slide image instead (Web Share with files, falling back to download and copy link) is proposed but not decided.      | Phase 3         | Phase 5 | Open                                                                                       |
+| 9   | "Share this slide" shares the `/2026/<handle>` link; 2025 had no per-slide share, only a link on the last slide.                                                                                                                                                         | Phase 3         | Phase 5 | Resolved: it shares the slide image (user, 2026-12-03); B15, phase 5                       |
 
 ## Phase 1: Rename YEAR to CURRENT_YEAR ✅
 
@@ -180,11 +181,13 @@ Launch the 2026 edition of Sky Wrapped with the new design: home, calculating sc
 - [ ] Manual check (B12): on the last slide, "Share on Bluesky" opens the compose intent with the `/2026/<handle>` URL, "Copy link" copies it, "Make yours" goes to `/`.
 - [ ] Manual check (B13, B14): slides 9–13 at 390×844, 375×667 and in a 1366×768 window; set `engagement.likes` to 1234567: "1.2M".
 - [ ] Manual check (B10): download slides 9–13 and check the images.
+- [ ] Manual check (B15): on a phone, "Share this slide" on slides 1–12 opens the share sheet with the slide image and the `/2026/<handle>` link, and the image matches the downloaded one; on a desktop browser that can't share files, it downloads the image, copies the link and says so.
 
 **To-do:**
 
 - [ ] Add Emojis, Engagement, TopPost, Crew and Outro slides in `src/lib/components/2026/slides/` and register them with the 2025 `show` rules plus B7's no-activity rule.
 - [ ] The Outro builds the summary card (top crew, top hashtags, likes received, active days) and carries the share buttons in place of the bottom bar.
+- [ ] Make "Share this slide" share the slide image (B15): split `downloadSlide.ts` so the capture returns the image, share it as a PNG file with the link through `navigator.share` when `navigator.canShare({ files })` allows, and otherwise download it and copy the link with a short "Image saved, link copied" label.
 - [ ] Top post: keep `linkifyText` and the link to the post; show the post's image when there is one.
 - [ ] Run `svelte-autofixer` on every new Svelte file.
 
