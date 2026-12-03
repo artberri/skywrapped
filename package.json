@@ -10,7 +10,7 @@
 	},
 	"scripts": {
 		"dev": "vite dev | pino-pretty --colorize",
-		"build": "vite build",
+		"build": "vite build && netlify functions:build --src .netlify/v1/functions --functions .netlify/functions-check",
 		"preview": "vite preview",
 		"prepare": "husky",
 		"sync": "svelte-kit sync",

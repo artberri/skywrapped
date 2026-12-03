@@ -44,6 +44,8 @@ Production migrations run in CI before each deploy.
 
 A push to `main` runs `.tangled/workflows/deploy.yml`: QA, build, `db:migrate` against production, then `pnpm run deploy` (`netlify deploy --prod`). Netlify's own builds are off (`netlify.toml`). Production environment variables live in the Netlify dashboard and the Tangled workflow.
 
+`pnpm run build` also bundles the server function with Netlify's bundler (`netlify functions:build`), so what `netlify deploy` would reject, such as the og renderer's `.wasm` imports, fails the build before CI migrates production.
+
 CI runs in Nixery images, which have no pnpm 12 and can't run pnpm's glibc build, so each workflow starts with `bin/install-ci-pnpm`: it installs pnpm's static musl build, at the version in `packageManager` in `package.json`, into `$HOME/.local/pnpm`, and later steps put that on `PATH`. The pnpm version therefore lives in two places, `.prototools` for local use and `packageManager` for CI: change both together.
 
 ## Svelte MCP
