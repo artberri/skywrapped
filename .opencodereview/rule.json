@@ -23,27 +23,27 @@
 		},
 		{
 			"path": "src/lib/server/calculateWrapped.ts",
-			"rule": "Read the 'When the diff touches the Wrapped data' section of docs/PRE_PR_REVIEW.md and the 'Wrapped data' section of docs/KNOWN_NON_ISSUES.md first. Check that a new Wrapped field is read as optional wherever it is used, since Wrappeds saved before the change lack it; that a new slide hides through its show flag when its data is missing; and that a year change updates both YEAR in src/lib/server/constants.ts and the literal 2025 in routes, redirects and og:image URLs.",
+			"rule": "Read the 'When the diff touches the Wrapped data' section of docs/PRE_PR_REVIEW.md and the 'Wrapped data' section of docs/KNOWN_NON_ISSUES.md first. Check that a new Wrapped field is read as optional wherever it is used, since Wrappeds saved before the change lack it; that a new slide hides through its show flag when its data is missing; and that a year change updates both CURRENT_YEAR in src/lib/server/constants.ts and the literal 2025 in routes, redirects and og:image URLs.",
 			"merge_system_rule": true
 		},
 		{
 			"path": "src/lib/server/domain/**",
-			"rule": "Read the 'When the diff touches the Wrapped data' section of docs/PRE_PR_REVIEW.md and the 'Wrapped data' section of docs/KNOWN_NON_ISSUES.md first. Check that a new Wrapped field is read as optional wherever it is used, since Wrappeds saved before the change lack it; that a new slide hides through its show flag when its data is missing; and that a year change updates both YEAR in src/lib/server/constants.ts and the literal 2025 in routes, redirects and og:image URLs.",
+			"rule": "Read the 'When the diff touches the Wrapped data' section of docs/PRE_PR_REVIEW.md and the 'Wrapped data' section of docs/KNOWN_NON_ISSUES.md first. Check that a new Wrapped field is read as optional wherever it is used, since Wrappeds saved before the change lack it; that a new slide hides through its show flag when its data is missing; and that a year change updates both CURRENT_YEAR in src/lib/server/constants.ts and the literal 2025 in routes, redirects and og:image URLs.",
 			"merge_system_rule": true
 		},
 		{
-			"path": "src/lib/components/slides/**",
-			"rule": "Read the 'When the diff touches the Wrapped data' section of docs/PRE_PR_REVIEW.md and the 'Wrapped data' section of docs/KNOWN_NON_ISSUES.md first. Check that a new Wrapped field is read as optional wherever it is used, since Wrappeds saved before the change lack it; that a new slide hides through its show flag when its data is missing; and that a year change updates both YEAR in src/lib/server/constants.ts and the literal 2025 in routes, redirects and og:image URLs.",
+			"path": "src/lib/components/*/slides/**",
+			"rule": "Read the 'When the diff touches the Wrapped data' section of docs/PRE_PR_REVIEW.md and the 'Wrapped data' section of docs/KNOWN_NON_ISSUES.md first. Check that a new Wrapped field is read as optional wherever it is used, since Wrappeds saved before the change lack it; that a new slide hides through its show flag when its data is missing; and that a year change updates both CURRENT_YEAR in src/lib/server/constants.ts and the literal 2025 in routes, redirects and og:image URLs.",
 			"merge_system_rule": true
 		},
 		{
 			"path": "src/routes/2025/**",
-			"rule": "Read the 'When the diff touches the Wrapped data' section of docs/PRE_PR_REVIEW.md and the 'Wrapped data' section of docs/KNOWN_NON_ISSUES.md first. Check that a new Wrapped field is read as optional wherever it is used, since Wrappeds saved before the change lack it; that a new slide hides through its show flag when its data is missing; and that a year change updates both YEAR in src/lib/server/constants.ts and the literal 2025 in routes, redirects and og:image URLs.",
+			"rule": "Read the 'When the diff touches the Wrapped data' section of docs/PRE_PR_REVIEW.md and the 'Wrapped data' section of docs/KNOWN_NON_ISSUES.md first. Check that a new Wrapped field is read as optional wherever it is used, since Wrappeds saved before the change lack it; that a new slide hides through its show flag when its data is missing; and that a year change updates both CURRENT_YEAR in src/lib/server/constants.ts and the literal 2025 in routes, redirects and og:image URLs.",
 			"merge_system_rule": true
 		},
 		{
 			"path": "src/routes/api/calculate/**",
-			"rule": "Read the 'When the diff touches the Wrapped data' section of docs/PRE_PR_REVIEW.md and the 'Wrapped data' section of docs/KNOWN_NON_ISSUES.md first. Check that a new Wrapped field is read as optional wherever it is used, since Wrappeds saved before the change lack it; that a new slide hides through its show flag when its data is missing; and that a year change updates both YEAR in src/lib/server/constants.ts and the literal 2025 in routes, redirects and og:image URLs.",
+			"rule": "Read the 'When the diff touches the Wrapped data' section of docs/PRE_PR_REVIEW.md and the 'Wrapped data' section of docs/KNOWN_NON_ISSUES.md first. Check that a new Wrapped field is read as optional wherever it is used, since Wrappeds saved before the change lack it; that a new slide hides through its show flag when its data is missing; and that a year change updates both CURRENT_YEAR in src/lib/server/constants.ts and the literal 2025 in routes, redirects and og:image URLs.",
 			"merge_system_rule": true
 		},
 		{
