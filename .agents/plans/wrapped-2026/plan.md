@@ -135,7 +135,7 @@ Launch the 2026 edition of Sky Wrapped with the new design: home, calculating sc
 - [x] Add `src/lib/components/2026/backgrounds.css` (the `@property` rules and keyframes from the canvas, with `prefers-reduced-motion`) and import it in the root layout.
 - [x] Add `src/lib/components/2026/themes.ts` (the four colour themes), `Rings.svelte`, `Liquid.svelte`, `Tunnel.svelte` and `Logo.svelte` (the butterfly mark).
 - [x] Write the `formatCount` test, then `src/lib/components/2026/formatCount.ts`.
-- [ ] Export `isExternalUrl`, `waitForImages` and `addWatermark` from `src/lib/utils.ts` unchanged, and add `src/lib/components/2026/downloadSlide.ts` (pauses the backgrounds, hides `data-ui-overlay`, proxies images, keeps the "skywrapped.app" watermark).
+- [x] Export `isExternalUrl`, `waitForImages` and `addWatermark` from `src/lib/utils.ts` unchanged, and add `src/lib/components/2026/downloadSlide.ts` (pauses the backgrounds, hides `data-ui-overlay`, proxies images, keeps the "skywrapped.app" watermark).
 - [ ] Add `src/routes/2026/edition.ts` (`EDITION_YEAR = 2026`), `src/routes/2026/[handle]/+page.server.ts` (loads `get(handle, EDITION_YEAR)`; 404 when missing) and `+page.svelte`: slide list with `show` flags, progress segments, download, share, next, swipe, keys, the slide as a size container (`cqi` sizing), `100dvh` and safe areas on phones, the desktop card from 768 px, and `<svelte:head>` like 2025's with `/2026/` URLs and `/og.png` as `og:image` until phase 7.
 - [ ] Add slides 1–3 in `src/lib/components/2026/slides/`: Intro, Profile, Activity, from the canvas, fed by the `Wrapped` fields the 2025 slides use.
 - [ ] Run `svelte-autofixer` on every new Svelte file until it reports nothing.

@@ -35,7 +35,7 @@ export function getImageProxyUrl(imageUrl: string): string {
 /**
  * Checks if a URL is external (not relative or data URL)
  */
-function isExternalUrl(url: string): boolean {
+export function isExternalUrl(url: string): boolean {
 	// Data URLs and relative URLs are not external
 	if (
 		url.startsWith("data:") ||
@@ -59,7 +59,7 @@ function isExternalUrl(url: string): boolean {
 /**
  * Waits for all images in an element to load
  */
-function waitForImages(element: HTMLElement): Promise<void> {
+export function waitForImages(element: HTMLElement): Promise<void> {
 	const images = Array.from(element.querySelectorAll("img"));
 	const imagePromises = images.map((img) => {
 		if (img.complete) {
@@ -81,7 +81,7 @@ function waitForImages(element: HTMLElement): Promise<void> {
  * @param watermarkText - The text to add as watermark
  * @returns A new data URL with the watermark added
  */
-async function addWatermark(imageDataUrl: string, watermarkText: string): Promise<string> {
+export async function addWatermark(imageDataUrl: string, watermarkText: string): Promise<string> {
 	return new Promise((resolve, reject) => {
 		const img = new Image();
 		img.onload = () => {
