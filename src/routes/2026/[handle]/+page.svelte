@@ -6,11 +6,15 @@
 	import ActivityByDaySlide from "#lib/components/2026/slides/ActivityByDaySlide.svelte";
 	import ActivitySlide from "#lib/components/2026/slides/ActivitySlide.svelte";
 	import BestTimeSlide from "#lib/components/2026/slides/BestTimeSlide.svelte";
+	import CrewSlide from "#lib/components/2026/slides/CrewSlide.svelte";
+	import EmojisSlide from "#lib/components/2026/slides/EmojisSlide.svelte";
+	import EngagementSlide from "#lib/components/2026/slides/EngagementSlide.svelte";
 	import HashtagsSlide from "#lib/components/2026/slides/HashtagsSlide.svelte";
 	import IntroSlide from "#lib/components/2026/slides/IntroSlide.svelte";
 	import LanguagesSlide from "#lib/components/2026/slides/LanguagesSlide.svelte";
 	import PosterTypeSlide from "#lib/components/2026/slides/PosterTypeSlide.svelte";
 	import ProfileSlide from "#lib/components/2026/slides/ProfileSlide.svelte";
+	import TopPostSlide from "#lib/components/2026/slides/TopPostSlide.svelte";
 	import { themes } from "#lib/components/2026/themes.ts";
 	import type { Attachment } from "svelte/attachments";
 	import type { PageProps } from "./$types";
@@ -18,15 +22,23 @@
 	let { data }: PageProps = $props();
 	let wrapped = $derived(data.wrapped);
 
+	// A year with no posts, replies, reposts or quotes has no poster type, best time or days to show.
+	let hasActivity = $derived(
+		wrapped.yearActivity.posts + wrapped.yearActivity.replies + wrapped.yearActivity.reposts + wrapped.yearActivity.quotes > 0,
+	);
 	let allSlides = $derived([
 		{ type: "intro", component: IntroSlide, show: true },
 		{ type: "profile", component: ProfileSlide, show: true },
 		{ type: "activity", component: ActivitySlide, show: true },
-		{ type: "poster-type", component: PosterTypeSlide, show: true },
-		{ type: "best-time", component: BestTimeSlide, show: true },
-		{ type: "activity-by-day", component: ActivityByDaySlide, show: true },
+		{ type: "poster-type", component: PosterTypeSlide, show: hasActivity },
+		{ type: "best-time", component: BestTimeSlide, show: hasActivity },
+		{ type: "activity-by-day", component: ActivityByDaySlide, show: hasActivity },
 		{ type: "languages", component: LanguagesSlide, show: wrapped.languages.length > 0 },
 		{ type: "hashtags", component: HashtagsSlide, show: wrapped.hashtags.length > 0 },
+		{ type: "emojis", component: EmojisSlide, show: wrapped.emojis.champions.length >= 3 },
+		{ type: "engagement", component: EngagementSlide, show: true },
+		{ type: "top-post", component: TopPostSlide, show: wrapped.topPost !== undefined },
+		{ type: "crew", component: CrewSlide, show: wrapped.connections.length > 0 },
 	]);
 	let slides = $derived(allSlides.filter((slide) => slide.show));
 

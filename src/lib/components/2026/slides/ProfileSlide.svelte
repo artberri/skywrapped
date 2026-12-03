@@ -4,6 +4,7 @@
 	import Slide from "../Slide.svelte";
 	import Stats from "../Stats.svelte";
 	import { formatCount } from "../formatCount.ts";
+	import { initials as initialsOf } from "../initials.ts";
 	import { themes } from "../themes.ts";
 	import { u } from "../units.ts";
 
@@ -15,15 +16,7 @@
 	const theme = themes.coral;
 
 	// The Wrapped has no avatar of its own, so the account gets its initials.
-	let initials = $derived(
-		(wrapped.displayName || wrapped.handle)
-			.split(/[\s.]+/)
-			.filter(Boolean)
-			.slice(0, 2)
-			.map((word) => [...word][0] ?? "")
-			.join("")
-			.toUpperCase(),
-	);
+	let initials = $derived(initialsOf(wrapped.displayName || wrapped.handle));
 	// Shown as stored, fractional, as in 2025: "3.2" years.
 	let years = $derived(wrapped.current.accountAge);
 	let stats = $derived([
