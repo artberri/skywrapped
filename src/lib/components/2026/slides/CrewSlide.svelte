@@ -26,6 +26,9 @@
 	// The pile's unit: the slide's, a fifth smaller on a short slide, where the list needs the room.
 	const p = (px: number): string => `calc(${px} * var(--pile))`;
 
+	// People whose avatar failed to load, for example after they changed it: they get initials.
+	let broken = $state<Record<string, boolean>>({});
+
 	let crew = $derived(wrapped.connections.slice(0, tiles.length));
 
 	function badge(person: Wrapped["connections"][number]): string | undefined {
@@ -55,8 +58,8 @@
 						style:height={p(104)}
 						style:rotate="{tile.turn}deg"
 					>
-						{#if person.avatar}
-							<img src={person.avatar} alt="" />
+						{#if person.avatar && !broken[person.handle]}
+							<img src={person.avatar} alt="" onerror={() => (broken[person.handle] = true)} />
 						{:else}
 							<div
 								class="initials"
