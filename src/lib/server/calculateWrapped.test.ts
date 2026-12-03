@@ -1,5 +1,6 @@
 import type { AppBskyActorDefs, AppBskyFeedDefs } from "@atproto/api";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { Like } from "./blueskyClient.ts";
 import { calculateWrapped } from "./calculateWrapped.ts";
 
 // These tests pin calculateWrapped's current behaviour, quirks included, so a refactor can't change
@@ -42,7 +43,7 @@ interface PostOptions {
 	embed?: unknown;
 	replyTo?: Author;
 	repostedBy?: Author;
-	feedContext?: string;
+	repostedAt?: string;
 }
 
 const post = (options: PostOptions = {}): FeedViewPost => {
@@ -83,9 +84,8 @@ const post = (options: PostOptions = {}): FeedViewPost => {
 		reason: options.repostedBy && {
 			$type: "app.bsky.feed.defs#reasonRepost",
 			by: options.repostedBy,
-			indexedAt,
+			indexedAt: options.repostedAt ?? indexedAt,
 		},
-		feedContext: options.feedContext,
 	} as unknown as FeedViewPost;
 };
 
@@ -126,7 +126,7 @@ const profile = (overrides: Partial<ProfileViewDetailed> = {}): ProfileViewDetai
 const calculate = (input: {
 	profile?: ProfileViewDetailed;
 	feed?: FeedViewPost[];
-	likes?: FeedViewPost[];
+	likes?: Like[];
 	bookmarks?: FeedViewPost[];
 	followers?: ProfileView[];
 	follows?: ProfileView[];
@@ -143,6 +143,11 @@ const calculate = (input: {
 
 const reposted = (options: PostOptions = {}) =>
 	post({ author: author("carol"), repostedBy: author(ME), ...options });
+
+const like = (options: PostOptions & { likedAt?: string } = {}): Like => ({
+	likedAt: new Date(options.likedAt ?? "2025-03-10T12:00:00.000Z"),
+	post: post({ author: author("dave"), ...options }).post,
+});
 
 beforeEach(() => {
 	vi.useFakeTimers({ toFake: ["Date"] });
@@ -234,7 +239,7 @@ describe("calculateWrapped", () => {
 					post({ embed: quoteOf(author("bob")), replyTo: author("alice") }),
 					reposted(),
 				],
-				likes: [post({ author: author("dave") }), post({ author: author("dave") })],
+				likes: [like(), like()],
 				bookmarks: [post({ author: author("erin") })],
 			});
 
@@ -250,17 +255,23 @@ describe("calculateWrapped", () => {
 			});
 		});
 
-		it("counts activity per day of the year, from post indexedAt and like feedContext", async () => {
+		it("counts activity per day of the year, on the day the person posted, reposted or liked", async () => {
 			const wrapped = await calculate({
 				feed: [
 					post({ indexedAt: "2025-03-10T09:00:00.000Z" }),
 					post({ indexedAt: "2025-03-10T22:00:00.000Z" }),
-					reposted({ indexedAt: "2025-03-12T10:00:00.000Z" }),
+					reposted({
+						indexedAt: "2024-05-01T10:00:00.000Z",
+						repostedAt: "2025-03-12T10:00:00.000Z",
+					}),
 				],
-				likes: [post({ feedContext: "2025-01-01T10:00:00.000Z" }), post()],
+				likes: [
+					like({ indexedAt: "2024-05-01T10:00:00.000Z", likedAt: "2025-01-01T10:00:00.000Z" }),
+					like({ indexedAt: "2024-05-01T10:00:00.000Z", likedAt: "2025-03-10T10:00:00.000Z" }),
+				],
 			});
 
-			expect(wrapped.yearActivity.byDay).toEqual({ 1: 1, 69: 2, 71: 1 });
+			expect(wrapped.yearActivity.byDay).toEqual({ 1: 1, 69: 3, 71: 1 });
 		});
 	});
 
@@ -280,6 +291,24 @@ describe("calculateWrapped", () => {
 				peakPostingHour: 9,
 				averagePostsPerDay: 0,
 			});
+		});
+
+		it("times a repost by when it was reposted, not by the reposted post", async () => {
+			const wrapped = await calculate({
+				feed: [
+					post({ indexedAt: "2025-03-10T09:00:00.000Z" }), // Monday
+					reposted({
+						indexedAt: "2024-05-01T09:00:00.000Z", // Wednesday
+						repostedAt: "2025-03-13T21:00:00.000Z", // Thursday
+					}),
+					reposted({
+						indexedAt: "2024-05-01T09:00:00.000Z",
+						repostedAt: "2025-03-13T21:30:00.000Z",
+					}),
+				],
+			});
+
+			expect(wrapped.bestTime).toMatchObject({ mostActiveDay: 4, peakPostingHour: 21 });
 		});
 
 		it("averages the whole feed over 365 days, to one decimal", async () => {
@@ -387,7 +416,7 @@ describe("calculateWrapped", () => {
 					post({ tags: ["svelte"] }),
 					reposted({ tags: ["Bluesky"] }),
 				],
-				likes: [post({ author: author("dave"), tags: ["SVELTE", "atproto"] })],
+				likes: [like({ tags: ["SVELTE", "atproto"] })],
 			});
 
 			expect(wrapped.hashtags).toEqual([
@@ -453,7 +482,7 @@ describe("calculateWrapped", () => {
 			];
 
 			const wrapped = await calculate({
-				likes: liked.map((likedAuthor) => post({ author: likedAuthor })),
+				likes: liked.map((likedAuthor) => like({ author: likedAuthor })),
 				follows: [{ did: alice.did, handle: alice.handle }],
 				followers: [{ did: bob.did, handle: bob.handle }],
 			});
@@ -504,7 +533,7 @@ describe("calculateWrapped", () => {
 					post({ embed: quoteOf(author("bob")) }),
 					post({ replyTo: author("alice") }),
 				],
-				likes: [post({ author: author("dave") })],
+				likes: [like()],
 				bookmarks: [post({ author: author("erin") }), post({ author: author("erin") })],
 			});
 

@@ -2,14 +2,23 @@ import type {
 	Agent,
 	AppBskyActorDefs,
 	AppBskyFeedDefs,
+	AppBskyFeedLike,
 	AppBskyGraphGetListsWithMembership,
 } from "@atproto/api";
 import { feedItemActedAt, pickYear } from "./actionDates.ts";
+import { getSortAtTimestamp } from "./timestampUtils.ts";
 
 type FeedViewPost = AppBskyFeedDefs.FeedViewPost;
 type ProfileViewDetailed = AppBskyActorDefs.ProfileViewDetailed;
 type ProfileView = AppBskyActorDefs.ProfileView;
 type ListWithMembership = AppBskyGraphGetListsWithMembership.ListWithMembership;
+type PostView = AppBskyFeedDefs.PostView;
+
+/** A like the account gave: when it gave it, and the post it liked. */
+export interface Like {
+	likedAt: Date;
+	post: PostView;
+}
 
 export class BlueskyClient {
 	constructor(private agent: Agent) {}
@@ -111,51 +120,68 @@ export class BlueskyClient {
 		return lists;
 	}
 
-	async getLikesByYear(actor: string, year: number): Promise<FeedViewPost[]> {
-		const allLikes: FeedViewPost[] = [];
+	/**
+	 * The likes the account gave in `year`, dated by the like record's own `createdAt`. Read from the
+	 * account's like records, because `getActorLikes` only dates the liked post. Likes of posts that
+	 * can no longer be loaded (deleted, or from blocked accounts) are left out, as before.
+	 */
+	async getLikesByYear(actor: string, year: number): Promise<Like[]> {
+		const allLikes: Like[] = [];
 		let cursor: string | undefined = undefined;
 		let hasMore = true;
 
 		while (hasMore) {
-			const response = await this.agent.getActorLikes({
-				actor,
+			// Newest first: listRecords returns records in reverse order of their keys by default.
+			const response = await this.agent.com.atproto.repo.listRecords({
+				repo: actor,
+				collection: "app.bsky.feed.like",
 				limit: 100,
 				cursor,
 			});
 
-			const likes = response.data.feed;
-			if (likes.length === 0) {
+			if (response.data.records.length === 0) {
 				break;
 			}
 
-			// Check if we've reached likes from a previous year
-			let foundPreviousYear = false;
-			for (const feedPost of likes) {
-				const likeDate = new Date(feedPost.post.indexedAt);
-				const likeYear = likeDate.getFullYear();
+			const records = response.data.records.flatMap((record) => {
+				const value = record.value as Partial<AppBskyFeedLike.Record>;
+				const likedAt = getSortAtTimestamp(value.createdAt, undefined);
+				const uri = value.subject?.uri;
+				return likedAt && uri ? [{ likedAt, uri }] : [];
+			});
 
-				if (likeYear < year) {
-					foundPreviousYear = true;
-					break;
-				}
-
-				// Only collect likes from the target year
-				if (likeYear === year) {
-					allLikes.push(feedPost);
+			const page = pickYear(records, year, (record) => record.likedAt);
+			const posts = await this.getPostsByUri(page.items.map((record) => record.uri));
+			for (const { likedAt, uri } of page.items) {
+				const post = posts.get(uri);
+				if (post) {
+					allLikes.push({ likedAt, post });
 				}
 			}
-
-			// If we found likes from a previous year, we can stop
-			if (foundPreviousYear) {
+			if (page.done) {
 				break;
 			}
 
-			// Update cursor for next iteration
 			cursor = response.data.cursor;
 			hasMore = !!cursor;
 		}
 
 		return allLikes;
+	}
+
+	/** Loads posts by URI, `getPosts`' limit of 25 at a time. Posts that can't be loaded are missing. */
+	private async getPostsByUri(uris: string[]): Promise<Map<string, PostView>> {
+		const batches: string[][] = [];
+		for (let i = 0; i < uris.length; i += 25) {
+			batches.push(uris.slice(i, i + 25));
+		}
+
+		const responses = await Promise.all(
+			batches.map((batch) => this.agent.getPosts({ uris: batch })),
+		);
+		return new Map(
+			responses.flatMap((response) => response.data.posts).map((post) => [post.uri, post]),
+		);
 	}
 
 	async getBookmarksByYear(year: number): Promise<FeedViewPost[]> {

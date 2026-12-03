@@ -8,6 +8,8 @@ import type {
 	AppBskyFeedPost,
 } from "@atproto/api";
 import emojiRegex from "emoji-regex";
+import { feedItemActedAt } from "./actionDates.ts";
+import type { Like } from "./blueskyClient.ts";
 import type { Wrapped } from "./domain/wrapped";
 import { getSortAtTimestamp } from "./timestampUtils";
 
@@ -29,7 +31,7 @@ export const calculateWrapped = async ({
 	followers: ProfileView[];
 	follows: ProfileView[];
 	feed: FeedViewPost[];
-	likes: FeedViewPost[];
+	likes: Like[];
 	bookmarks: FeedViewPost[];
 }): Promise<Wrapped> => {
 	const current = calculateCurrent(profile, feed);
@@ -134,9 +136,7 @@ const calculateAccountAge = (
 };
 
 const calculateBestTime = (feed: FeedViewPost[]): Wrapped["bestTime"] => {
-	const postingDates = feed
-		.map((post) => getSortAtTimestamp(undefined, post.post.indexedAt))
-		.filter(isNotNil);
+	const postingDates = feed.map(feedItemActedAt).filter(isNotNil);
 
 	const postingDays = postingDates.reduce(
 		(acc, date) => {
@@ -450,7 +450,7 @@ const getPostText = (post: FeedViewPost): string => {
 
 const getDataFromFeed = (
 	feed: FeedViewPost[],
-	likes: FeedViewPost[],
+	likes: Like[],
 	bookmarks: FeedViewPost[],
 ): {
 	yearActivity: Wrapped["yearActivity"];
@@ -481,7 +481,7 @@ const getDataFromFeed = (
 	let byDay: Record<number, number> = {};
 
 	for (const post of feed) {
-		const postDate = getSortAtTimestamp(undefined, post.post.indexedAt);
+		const postDate = feedItemActedAt(post);
 		if (postDate) {
 			const dayOfYear = getDayOfYear(postDate);
 			byDay[dayOfYear] = (byDay[dayOfYear] ?? 0) + 1;
@@ -579,13 +579,10 @@ const getDataFromFeed = (
 	}
 
 	for (const like of likes) {
-		const postDate = getSortAtTimestamp(undefined, like.feedContext);
-		if (postDate) {
-			const dayOfYear = getDayOfYear(postDate);
-			byDay[dayOfYear] = (byDay[dayOfYear] ?? 0) + 1;
-		}
+		const dayOfLike = getDayOfYear(like.likedAt);
+		byDay[dayOfLike] = (byDay[dayOfLike] ?? 0) + 1;
 
-		const hashtags = getHashtags(like);
+		const hashtags = getHashtags({ post: like.post });
 		for (const hashtag of hashtags) {
 			const hashtagIndex = collectedHashtags.findIndex(
 				([existingHashtag]) => existingHashtag.toLocaleLowerCase() === hashtag.toLocaleLowerCase(),
