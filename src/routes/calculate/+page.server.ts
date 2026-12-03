@@ -1,3 +1,4 @@
+import { CURRENT_YEAR } from "#lib/server/constants.ts";
 import { redirect } from "@sveltejs/kit";
 import type { PageServerLoad } from "./$types";
 
@@ -22,6 +23,8 @@ export const load: PageServerLoad = async ({ locals }) => {
 
 		return {
 			handle,
+			// The edition the Wrapped is built for, whose page the calculation ends on.
+			year: CURRENT_YEAR,
 		};
 	} catch (err) {
 		locals.ctx.logger.debug({ err }, "Error asserting did during calculate");

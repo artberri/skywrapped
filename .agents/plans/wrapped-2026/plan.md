@@ -8,9 +8,9 @@ Launch the 2026 edition of Sky Wrapped with the new design: home, calculating sc
 
 - **B1.** A stored 2025 Wrapped at `/2025/<handle>` shows the same slides, colours and layout as before, and `/2025/<handle>/og.png` renders the same image as before. — _proved by:_ manual check (phase 2), run by Claude: 2025 slides at 390×844 and 1440×900 and the og.png screenshotted before and after the move and compared pixel by pixel; re-checked in phase 7.
 - **B2.** `/2025/<handle>` and `/2025/<handle>/og.png` for a handle with no 2025 Wrapped answer 404, whether or not it has a 2026 one. — _proved by:_ manual check (phase 2), run by Claude: `curl` on `/2025/nobody.example` and its `og.png` answers 404.
-- **B3.** The home page and the calculating screen show the 2026 design, on phone and desktop. — _proved by:_
-- **B4.** Signing in builds a Wrapped for 2026 and lands on `/2026/<handle>`. — _proved by:_
-- **B5.** A 2026 Wrapped younger than 24 hours is reused instead of recalculated; a 2025 Wrapped never counts as one. — _proved by:_
+- **B3.** The home page and the calculating screen show the 2026 design, on phone and desktop. — _proved by:_ manual check (phase 7): Claude in Playwright-driven Chrome on the home page at 390×844, 375×667, 768×1024, 1366×768 and 1440×900 (no overflow; the bad-handle error in the new style; 390×844 compared with the artboard); the user on desktop and a real phone, and the calculating screen on desktop while signing in.
+- **B4.** Signing in builds a Wrapped for 2026 and lands on `/2026/<handle>`. — _proved by:_ manual check (phase 7), signed in by the user with only a 2025 Wrapped stored: every step ran and it landed on `/2026/<handle>`; Claude read the new 2026 row from the local database.
+- **B5.** A 2026 Wrapped younger than 24 hours is reused instead of recalculated; a 2025 Wrapped never counts as one. — _proved by:_ manual check (phase 7), run by the user: the first sign-in, with a 2025 Wrapped stored, recalculated; the second said "Retrieving your existing Wrapped…" and landed on the same page.
 - **B6.** `/2026/<handle>` shows the 2026 slides. On a phone a slide fills the screen and taps or swipes move between slides; on desktop the slide sits in a phone-sized card with previous and next buttons, and the arrow keys move too. `/2026/<handle>` for a handle with no 2026 Wrapped answers 404. — _proved by:_ manual check (phase 3, slides 1–3): Claude in Playwright-driven Chrome at 390×844, 375×667, 1366×768 and 1440×900, the user on desktop and a real phone; slides 4–8 in phase 5, run the same way; slides 9–13 in phase 6: Claude at the same sizes, the user in Safari on desktop and on a real phone.
 - **B7.** A slide with no data is skipped by the same rules as 2025: languages when there are none, hashtags when there are none, emojis below three champions, top post when there is none, crew when there are no connections. When the year has no posts, replies, reposts or quotes, the poster type, best time and activity-by-day slides are skipped too; intro, profile, engagement and outro still show. — _proved by:_ languages and hashtags: manual check (phase 5), run by Claude: with both set to `[]` the deck has 6 slides and the counter reads "x / 6"; the rest: manual check (phase 6), run by Claude: with `connections` `[]`, two emoji champions and no `topPost` the deck goes from 13 to 10 slides, without emojis, top post and crew; with no posts, replies, reposts or quotes and `byDay` `{}` it has 7: intro, profile, activity, languages, hashtags, engagement and outro.
 - **B8.** Slide and page backgrounds move, and stand still when the device asks for reduced motion. — _proved by:_ manual check (phase 3): reduced motion emulated by Claude and set on the user's phone; motion smooth on the user's phone.
@@ -228,22 +228,22 @@ Launch the 2026 edition of Sky Wrapped with the new design: home, calculating sc
 
 **Checks:**
 
-- [ ] Manual check (B3): `/` at 390×844, 375×667 and 1440×900 matches the home artboards (dark band behind the title); a bad handle shows the form error in the new style.
-- [ ] Manual check (B4, B5): sign in with an account that has only a 2025 Wrapped: the calculating screen runs through every step (not "Retrieving your existing Wrapped…") and lands on `/2026/<handle>`. Sign in again: it says "Retrieving your existing Wrapped…" and lands on the same page.
-- [ ] Manual check (B1): `/2025/<handle>` for the same account still matches phase 2's screenshots.
+- [x] Manual check (B3): `/` at 390×844, 375×667 and 1440×900 matches the home artboards (dark band behind the title); a bad handle shows the form error in the new style.
+- [x] Manual check (B4, B5): sign in with an account that has only a 2025 Wrapped: the calculating screen runs through every step (not "Retrieving your existing Wrapped…") and lands on `/2026/<handle>`. Sign in again: it says "Retrieving your existing Wrapped…" and lands on the same page.
+- [x] Manual check (B1): `/2025/<handle>` for the same account still matches phase 2's screenshots. Phase 2's screenshots were gone; instead `git diff` shows no file the 2025 edition uses changed, and `/2025/<handle>` (rendered by Claude) and its `og.png` answer 200, `/2025/nobody.example` 404.
 
 **To-do:**
 
-- [ ] Set `CURRENT_YEAR = 2026`.
-- [ ] Rebuild `src/routes/+page.svelte` from the home artboards, keeping the form, its action, the error display and the meta tags (title and description mention 2026).
-- [ ] Rebuild `src/routes/calculate/+page.svelte` from the calculating artboard, keeping the stream handling, and send people to `/2026/<handle>`.
+- [x] Set `CURRENT_YEAR = 2026`.
+- [x] Rebuild `src/routes/+page.svelte` from the home artboards, keeping the form, its action, the error display and the meta tags (title and description mention 2026). Beyond the canvas: on a phone under 700 px tall (375×667) the form sits higher and the title shrinks a little so "Sky Wrapped" stays on one line; there the form error scrolls the page by 13 px.
+- [x] Rebuild `src/routes/calculate/+page.svelte` from the calculating artboard, keeping the stream handling, and send people to `/2026/<handle>`. Deviation: the page gets the year from `CURRENT_YEAR` through its `+page.server.ts` instead of a literal `2026`, so the next launch changes only `CURRENT_YEAR`.
 - [ ] Update `AGENTS.md`: replace "The year lives in two places" with how editions work (a folder per year with `edition.ts`, frozen when the next launches, `CURRENT_YEAR` for the calculation), and the `/2025/[handle]` mentions in "How a Wrapped is built".
-- [ ] Run `svelte-autofixer` on every changed Svelte file.
+- [x] Run `svelte-autofixer` on every changed Svelte file.
 
 **Verify:**
 
-- [ ] `pnpm run qa` and the unit tests pass; `pnpm run build` passes.
-- [ ] `rg --hidden '/2025/' src` finds only the 2025 edition's own files.
+- [x] `pnpm run qa` and the unit tests pass; `pnpm run build` passes.
+- [x] `rg --hidden '/2025/' src` finds only the 2025 edition's own files, and `#lib/components/2025/` imports in `/og.png` (phase 8), the error page, Terms and Privacy (phase 9).
 
 ## Phase 8: Add the 2026 share images
 
@@ -288,4 +288,4 @@ Launch the 2026 edition of Sky Wrapped with the new design: home, calculating sc
 
 ## Next step
 
-Phase 7: launch 2026. Run `/execute-plan .agents/plans/wrapped-2026`.
+Phase 7: update `AGENTS.md` for editions, then close the phase. Run `/execute-plan .agents/plans/wrapped-2026`.
