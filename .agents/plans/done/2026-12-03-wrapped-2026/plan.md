@@ -16,7 +16,7 @@ Launch the 2026 edition of Sky Wrapped with the new design: home, calculating sc
 - **B8.** Slide and page backgrounds move, and stand still when the device asks for reduced motion. — _proved by:_ manual check (phase 3): reduced motion emulated by Claude and set on the user's phone; motion smooth on the user's phone.
 - **B9.** `/2026/<handle>/og.png` and the site's `/og.png` render the 2026 design: still rings, the title, and for a Wrapped its display name and handle. — _proved by:_ manual check (phase 8): Claude rendered both at 1200×628 and compared them with the artboard; the user approved them after the dark band was added behind the text; `/2026/nobody.example/og.png` answers 404 (Claude).
 - **B10.** "Download slide" on a 2026 slide saves an image of that slide with its background, text and avatars, without the navigation buttons, stamped with "skywrapped.app". — _proved by:_ manual check (phase 3, slides 1–3): Claude in Playwright-driven Chrome (images opened), the user on desktop and a real phone; slides 4–8 in phase 5, run the same way; slides 9–13 in phase 6: Claude in Playwright-driven Chrome (images opened, external avatars and the post image included), the user on a real phone.
-- **B11.** The 404 page, the error page (`/error` and any thrown error), the Terms of Service and the Privacy Policy show the 2026 design, with their current text. — _proved by:_
+- **B11.** The 404 page, the error page (`/error` and any thrown error), the Terms of Service and the Privacy Policy show the 2026 design, with their current text. — _proved by:_ manual check (phase 9): Claude in Playwright-driven Chrome (404 and `/error` at 390×844 and 1440×900, legal pages at 375×667 and 1440×900; the legal text compared word for word with the old pages, which differed only in the back link, "1." numbering and the footer's full stop); approved by the user.
 - **B12.** The share buttons on the last 2026 slide share or copy `/2026/<handle>`, and "Make yours" goes to the home page. — _proved by:_ manual check (phase 6), run by Claude in Playwright-driven Chrome: "Share on Bluesky" opens `bsky.app/intent/compose` with the `/2026/<handle>` URL in the text, "Copy link" copies that URL and says "Link copied", "Make yours" lands on `/`.
 - **B13.** Every 2026 slide fits on screen from 375×667 up, and the desktop card fits a 1366×768 window. — _proved by:_ manual check (phase 3, slides 1–3): Claude in Playwright-driven Chrome at 390×844, 375×667, 1366×768 and 1440×900, the user on desktop and a real phone (overflow measured); slides 4–8 in phase 5, run the same way, also with 100%, "12 PM" and a 25-character hashtag; slides 9–13 in phase 6: Claude at the same sizes (overflow measured; the crew and the outro needed a short-slide layout below 760 px), the user on desktop and a real phone.
 - **B14.** Counts under 100,000 show exactly ("18,450"); from 100,000 up they show compact ("123K", "1.2M"). Long names, handles and hashtags wrap or end in "…", never past the edge of the slide or the share image. — _proved by:_ counts: `src/lib/components/2026/formatCount.test.ts`, "formatCount shows … exactly / compact"; wrapping: manual check (phase 3, Claude): a 40-character name wraps on the intro slide, 1,234,567 followers shows "1.2M"; hashtags: manual check (phase 5, Claude): a 25-character first hashtag wraps; crew names and outro lists end in "…" and 1,234,567 likes received shows "1.2M": manual check (phase 6, Claude); share image: manual check (phase 8, Claude): a 40-character display name fits, a 64-character one ends in "…" and keeps "’s year on Bluesky".
@@ -265,7 +265,7 @@ Launch the 2026 edition of Sky Wrapped with the new design: home, calculating sc
 
 - [x] `pnpm run qa` passes, and `pnpm run build` passes (Netlify bundling of the og renderer).
 
-## Phase 9: Redesign the 404, error and legal pages
+## Phase 9: Redesign the 404, error and legal pages ✅
 
 > Design: [Sky Wrapped 2026](https://claude.ai/artifact/GHAcapMp8btc2uDV6VRDL2), "Other pages": 404 (phone, desktop), error (phone), Terms layout
 
@@ -273,19 +273,19 @@ Launch the 2026 edition of Sky Wrapped with the new design: home, calculating sc
 
 **Checks:**
 
-- [ ] Manual check (B11): `/does-not-exist` shows the 2026 404 with "Return to home"; `/error` shows the 2026 error page with its status and message; `/terms-of-service` and `/privacy-policy` show the Terms layout, readable at 375×667 and 1440×900, with the same text as before.
+- [x] Manual check (B11): `/does-not-exist` shows the 2026 404 with "Return to home"; `/error` shows the 2026 error page with its status and message; `/terms-of-service` and `/privacy-policy` show the Terms layout, readable at 375×667 and 1440×900, with the same text as before.
 
 **To-do:**
 
-- [ ] Rebuild `src/routes/+error.svelte` from the 404 and error artboards, keeping the 404 / other-status split and the messages.
-- [ ] Rebuild the Terms of Service and Privacy Policy pages on the Terms layout (still rings in the header, dark ground, numbered Unbounded headings); text untouched.
-- [ ] With this phase `Butterfly` and `Cloud` in `src/lib/components/2025/` are used only by the 2025 edition; check with `rg --hidden`.
-- [ ] Run `svelte-autofixer` on every changed Svelte file.
+- [x] Rebuild `src/routes/+error.svelte` from the 404 and error artboards, keeping the 404 / other-status split and the messages. Headings in the canvas's sentence case ("Lost in the sky", "Something went wrong", "Return to home"); on desktop the error page's liquid blobs are centred, as the canvas draws it only on a phone.
+- [x] Rebuild the Terms of Service and Privacy Policy pages on the Terms layout (still rings in the header, dark ground, numbered Unbounded headings); text untouched. The layout is `src/lib/components/2026/LegalPage.svelte`; the back link shows "Sky Wrapped" with a chevron, keeping "Go back to Sky Wrapped" as its accessible name.
+- [x] With this phase `Butterfly` and `Cloud` in `src/lib/components/2025/` are used only by the 2025 edition; check with `rg --hidden`.
+- [x] Run `svelte-autofixer` on every changed Svelte file.
 
 **Verify:**
 
-- [ ] `pnpm run qa` passes.
+- [x] `pnpm run qa` passes.
 
 ## Next step
 
-Phase 9: redesign the 404, error and legal pages. Run `/execute-plan .agents/plans/wrapped-2026`.
+None: every phase is done and the plan is archived.
