@@ -28,6 +28,9 @@
 	let slideElement: HTMLElement | undefined;
 	let downloading = $state(false);
 	let copied = $state(false);
+	// A short message for a download or copy that failed, shown above the bottom bar.
+	let notice = $state("");
+	let noticeTimer: ReturnType<typeof setTimeout> | undefined;
 
 	const title = $derived(`${wrapped.displayName || wrapped.handle}'s year on Bluesky - Sky Wrapped`);
 	const description = $derived(
@@ -103,6 +106,9 @@
 		downloading = true;
 		try {
 			await downloadSlide(slideElement, `${wrapped.handle}-${currentSlide?.type ?? "slide"}-${wrapped.year}`);
+		} catch (error) {
+			console.error("Could not save the slide as an image", error);
+			showNotice("Couldn't save the image");
 		} finally {
 			downloading = false;
 		}
@@ -118,9 +124,20 @@
 			}
 			return;
 		}
-		await navigator.clipboard.writeText(url);
+		try {
+			await navigator.clipboard.writeText(url);
+		} catch {
+			showNotice("Couldn't copy the link");
+			return;
+		}
 		copied = true;
 		setTimeout(() => (copied = false), 2000);
+	}
+
+	function showNotice(message: string) {
+		notice = message;
+		clearTimeout(noticeTimer);
+		noticeTimer = setTimeout(() => (notice = ""), 3000);
 	}
 </script>
 
@@ -184,6 +201,8 @@
 					</button>
 				</div>
 			</div>
+
+			<p class="notice" role="status" data-ui-overlay>{notice}</p>
 
 			<div class="bottom" data-ui-overlay>
 				<span class="counter">{current + 1} / {slides.length}</span>
@@ -343,6 +362,20 @@
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
+	}
+
+	.notice {
+		position: absolute;
+		left: 16px;
+		right: 16px;
+		bottom: calc(84px + env(safe-area-inset-bottom));
+		z-index: 5;
+		margin: 0;
+		text-align: center;
+		font-size: 13px;
+		font-weight: 600;
+		color: #ffb4a8;
+		pointer-events: none;
 	}
 
 	.counter {
