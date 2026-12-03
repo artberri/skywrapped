@@ -12,12 +12,12 @@ Launch the 2026 edition of Sky Wrapped with the new design: home, calculating sc
 - **B4.** Signing in builds a Wrapped for 2026 and lands on `/2026/<handle>`. — _proved by:_
 - **B5.** A 2026 Wrapped younger than 24 hours is reused instead of recalculated; a 2025 Wrapped never counts as one. — _proved by:_
 - **B6.** `/2026/<handle>` shows the 2026 slides. On a phone a slide fills the screen and taps or swipes move between slides; on desktop the slide sits in a phone-sized card with previous and next buttons, and the arrow keys move too. `/2026/<handle>` for a handle with no 2026 Wrapped answers 404. — _proved by:_ manual check (phase 3, slides 1–3): Claude in Playwright-driven Chrome at 390×844, 375×667, 1366×768 and 1440×900, the user on desktop and a real phone; slides 4–8 in phase 5, run the same way; slides 9–13 in phase 6.
-- **B7.** A slide with no data is skipped by the same rules as 2025: languages when there are none, hashtags when there are none, emojis below three champions, top post when there is none, crew when there are no connections. When the year has no posts, replies, reposts or quotes, the poster type, best time and activity-by-day slides are skipped too; intro, profile, engagement and outro still show. — _proved by:_ languages and hashtags: manual check (phase 5), run by Claude: with both set to `[]` the deck has 6 slides and the counter reads "x / 6"; the rest in phase 6.
+- **B7.** A slide with no data is skipped by the same rules as 2025: languages when there are none, hashtags when there are none, emojis below three champions, top post when there is none, crew when there are no connections. When the year has no posts, replies, reposts or quotes, the poster type, best time and activity-by-day slides are skipped too; intro, profile, engagement and outro still show. — _proved by:_ languages and hashtags: manual check (phase 5), run by Claude: with both set to `[]` the deck has 6 slides and the counter reads "x / 6"; the rest: manual check (phase 6), run by Claude: with `connections` `[]`, two emoji champions and no `topPost` the deck goes from 13 to 10 slides, without emojis, top post and crew; with no posts, replies, reposts or quotes and `byDay` `{}` it has 7: intro, profile, activity, languages, hashtags, engagement and outro.
 - **B8.** Slide and page backgrounds move, and stand still when the device asks for reduced motion. — _proved by:_ manual check (phase 3): reduced motion emulated by Claude and set on the user's phone; motion smooth on the user's phone.
 - **B9.** `/2026/<handle>/og.png` and the site's `/og.png` render the 2026 design: still rings, the title, and for a Wrapped its display name and handle. — _proved by:_
 - **B10.** "Download slide" on a 2026 slide saves an image of that slide with its background, text and avatars, without the navigation buttons, stamped with "skywrapped.app". — _proved by:_ manual check (phase 3, slides 1–3): Claude in Playwright-driven Chrome (images opened), the user on desktop and a real phone; slides 4–8 in phase 5, run the same way; slides 9–13 in phase 6.
 - **B11.** The 404 page, the error page (`/error` and any thrown error), the Terms of Service and the Privacy Policy show the 2026 design, with their current text. — _proved by:_
-- **B12.** The share buttons on the last 2026 slide share or copy `/2026/<handle>`, and "Make yours" goes to the home page. — _proved by:_
+- **B12.** The share buttons on the last 2026 slide share or copy `/2026/<handle>`, and "Make yours" goes to the home page. — _proved by:_ manual check (phase 6), run by Claude in Playwright-driven Chrome: "Share on Bluesky" opens `bsky.app/intent/compose` with the `/2026/<handle>` URL in the text, "Copy link" copies that URL and says "Link copied", "Make yours" lands on `/`.
 - **B13.** Every 2026 slide fits on screen from 375×667 up, and the desktop card fits a 1366×768 window. — _proved by:_ manual check (phase 3, slides 1–3): Claude in Playwright-driven Chrome at 390×844, 375×667, 1366×768 and 1440×900, the user on desktop and a real phone (overflow measured); slides 4–8 in phase 5, run the same way, also with 100%, "12 PM" and a 25-character hashtag; slides 9–13 in phase 6.
 - **B14.** Counts under 100,000 show exactly ("18,450"); from 100,000 up they show compact ("123K", "1.2M"). Long names, handles and hashtags wrap or end in "…", never past the edge of the slide or the share image. — _proved by:_ counts: `src/lib/components/2026/formatCount.test.ts`, "formatCount shows … exactly / compact"; wrapping: manual check (phase 3, Claude): a 40-character name wraps on the intro slide, 1,234,567 followers shows "1.2M"; hashtags: manual check (phase 5, Claude): a 25-character first hashtag wraps; share image in phase 8.
 - **B15.** "Share this slide" on a 2026 slide shares the image of that slide (as "Download slide" saves it) with the `/2026/<handle>` link, where the browser can share files; elsewhere it downloads the image, copies the link and says so. — _proved by:_
@@ -201,8 +201,8 @@ Launch the 2026 edition of Sky Wrapped with the new design: home, calculating sc
 
 **Checks:**
 
-- [ ] Manual check (B7): on the copied row set `connections` to `[]`, `emojis.champions` to two items and remove `topPost` (`json_set` / `json_remove`); reload: those three slides are gone. Then set `yearActivity.posts`, `replies`, `reposts`, `quotes` to 0 and `yearActivity.byDay` to `{}`: poster type, best time and activity by day are gone too; intro, profile, engagement and outro remain.
-- [ ] Manual check (B12): on the last slide, "Share on Bluesky" opens the compose intent with the `/2026/<handle>` URL, "Copy link" copies it, "Make yours" goes to `/`.
+- [x] Manual check (B7): on the copied row set `connections` to `[]`, `emojis.champions` to two items and remove `topPost` (`json_set` / `json_remove`); reload: those three slides are gone. Then set `yearActivity.posts`, `replies`, `reposts`, `quotes` to 0 and `yearActivity.byDay` to `{}`: poster type, best time and activity by day are gone too; intro, profile, engagement and outro remain.
+- [x] Manual check (B12): on the last slide, "Share on Bluesky" opens the compose intent with the `/2026/<handle>` URL, "Copy link" copies it, "Make yours" goes to `/`.
 - [ ] Manual check (B13, B14): slides 9–13 at 390×844, 375×667 and in a 1366×768 window; set `engagement.likes` to 1234567: "1.2M".
 - [ ] Manual check (B10): download slides 9–13 and check the images.
 - [ ] Manual check (B15): on a phone, "Share this slide" on slides 1–12 opens the share sheet with the slide image and the `/2026/<handle>` link, and the image matches the downloaded one; on a desktop browser that can't share files, it downloads the image, copies the link and says so.
@@ -217,7 +217,7 @@ Launch the 2026 edition of Sky Wrapped with the new design: home, calculating sc
 
 **Verify:**
 
-- [ ] `pnpm run qa` and the unit tests pass.
+- [x] `pnpm run qa` and the unit tests pass.
 
 ## Phase 7: Launch 2026
 
@@ -287,4 +287,4 @@ Launch the 2026 edition of Sky Wrapped with the new design: home, calculating sc
 
 ## Next step
 
-Phase 6: add 2026 slides 9–13. Run `/execute-plan .agents/plans/wrapped-2026`.
+Phase 6: add 2026 slides 9–13. The code is in; the visual checks (B10, B13 and B14 on slides 9–13) and the phone check of B15 are left for the user. Run `/execute-plan .agents/plans/wrapped-2026`.
