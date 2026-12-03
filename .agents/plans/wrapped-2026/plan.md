@@ -6,21 +6,22 @@ Launch the 2026 edition of Sky Wrapped with the new design: home, calculating sc
 
 ## Behaviour
 
-- **B1.** A stored 2025 Wrapped at `/2025/<handle>` shows the same slides, colours and layout as before, and `/2025/<handle>/og.png` renders the same image as before. — _proved by:_ manual check (phase 2), run by Claude: 2025 slides at 390×844 and 1440×900 and the og.png screenshotted before and after the move and compared pixel by pixel; re-checked in phase 6.
+- **B1.** A stored 2025 Wrapped at `/2025/<handle>` shows the same slides, colours and layout as before, and `/2025/<handle>/og.png` renders the same image as before. — _proved by:_ manual check (phase 2), run by Claude: 2025 slides at 390×844 and 1440×900 and the og.png screenshotted before and after the move and compared pixel by pixel; re-checked in phase 7.
 - **B2.** `/2025/<handle>` and `/2025/<handle>/og.png` for a handle with no 2025 Wrapped answer 404, whether or not it has a 2026 one. — _proved by:_ manual check (phase 2), run by Claude: `curl` on `/2025/nobody.example` and its `og.png` answers 404.
 - **B3.** The home page and the calculating screen show the 2026 design, on phone and desktop. — _proved by:_
 - **B4.** Signing in builds a Wrapped for 2026 and lands on `/2026/<handle>`. — _proved by:_
 - **B5.** A 2026 Wrapped younger than 24 hours is reused instead of recalculated; a 2025 Wrapped never counts as one. — _proved by:_
-- **B6.** `/2026/<handle>` shows the 2026 slides. On a phone a slide fills the screen and taps or swipes move between slides; on desktop the slide sits in a phone-sized card with previous and next buttons, and the arrow keys move too. `/2026/<handle>` for a handle with no 2026 Wrapped answers 404. — _proved by:_ manual check (phase 3, slides 1–3): Claude in Playwright-driven Chrome at 390×844, 375×667, 1366×768 and 1440×900, the user on desktop and a real phone; slides 4–13 in phases 4–5.
+- **B6.** `/2026/<handle>` shows the 2026 slides. On a phone a slide fills the screen and taps or swipes move between slides; on desktop the slide sits in a phone-sized card with previous and next buttons, and the arrow keys move too. `/2026/<handle>` for a handle with no 2026 Wrapped answers 404. — _proved by:_ manual check (phase 3, slides 1–3): Claude in Playwright-driven Chrome at 390×844, 375×667, 1366×768 and 1440×900, the user on desktop and a real phone; slides 4–13 in phases 5–6.
 - **B7.** A slide with no data is skipped by the same rules as 2025: languages when there are none, hashtags when there are none, emojis below three champions, top post when there is none, crew when there are no connections. When the year has no posts, replies, reposts or quotes, the poster type, best time and activity-by-day slides are skipped too; intro, profile, engagement and outro still show. — _proved by:_
 - **B8.** Slide and page backgrounds move, and stand still when the device asks for reduced motion. — _proved by:_ manual check (phase 3): reduced motion emulated by Claude and set on the user's phone; motion smooth on the user's phone.
 - **B9.** `/2026/<handle>/og.png` and the site's `/og.png` render the 2026 design: still rings, the title, and for a Wrapped its display name and handle. — _proved by:_
-- **B10.** "Download slide" on a 2026 slide saves an image of that slide with its background, text and avatars, without the navigation buttons, stamped with "skywrapped.app". — _proved by:_ manual check (phase 3, slides 1–3): Claude in Playwright-driven Chrome (images opened), the user on desktop and a real phone; slides 4–13 in phases 4–5.
+- **B10.** "Download slide" on a 2026 slide saves an image of that slide with its background, text and avatars, without the navigation buttons, stamped with "skywrapped.app". — _proved by:_ manual check (phase 3, slides 1–3): Claude in Playwright-driven Chrome (images opened), the user on desktop and a real phone; slides 4–13 in phases 5–6.
 - **B11.** The 404 page, the error page (`/error` and any thrown error), the Terms of Service and the Privacy Policy show the 2026 design, with their current text. — _proved by:_
 - **B12.** The share buttons on the last 2026 slide share or copy `/2026/<handle>`, and "Make yours" goes to the home page. — _proved by:_
-- **B13.** Every 2026 slide fits on screen from 375×667 up, and the desktop card fits a 1366×768 window. — _proved by:_ manual check (phase 3, slides 1–3): Claude in Playwright-driven Chrome at 390×844, 375×667, 1366×768 and 1440×900, the user on desktop and a real phone (overflow measured); slides 4–13 in phases 4–5.
-- **B14.** Counts under 100,000 show exactly ("18,450"); from 100,000 up they show compact ("123K", "1.2M"). Long names, handles and hashtags wrap or end in "…", never past the edge of the slide or the share image. — _proved by:_ counts: `src/lib/components/2026/formatCount.test.ts`, "formatCount shows … exactly / compact"; wrapping: manual check (phase 3, Claude): a 40-character name wraps on the intro slide, 1,234,567 followers shows "1.2M"; hashtags and share image in phases 4 and 7.
+- **B13.** Every 2026 slide fits on screen from 375×667 up, and the desktop card fits a 1366×768 window. — _proved by:_ manual check (phase 3, slides 1–3): Claude in Playwright-driven Chrome at 390×844, 375×667, 1366×768 and 1440×900, the user on desktop and a real phone (overflow measured); slides 4–13 in phases 5–6.
+- **B14.** Counts under 100,000 show exactly ("18,450"); from 100,000 up they show compact ("123K", "1.2M"). Long names, handles and hashtags wrap or end in "…", never past the edge of the slide or the share image. — _proved by:_ counts: `src/lib/components/2026/formatCount.test.ts`, "formatCount shows … exactly / compact"; wrapping: manual check (phase 3, Claude): a 40-character name wraps on the intro slide, 1,234,567 followers shows "1.2M"; hashtags and share image in phases 5 and 8.
 - **B15.** "Share this slide" on a 2026 slide shares the image of that slide (as "Download slide" saves it) with the `/2026/<handle>` link, where the browser can share files; elsewhere it downloads the image, copies the link and says so. — _proved by:_
+- **B16.** A Wrapped counts the posts, replies, reposts and quotes the person made in its year and the likes they gave in it, by when they acted: a repost or like of an older post counts in the year it was made, and nothing from another year counts or ends the count early. Days and hours use the same dates. — _proved by:_
 
 ## Context
 
@@ -36,6 +37,7 @@ Launch the 2026 edition of Sky Wrapped with the new design: home, calculating sc
 | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Year constant  | [src/lib/server/constants.ts](../../../src/lib/server/constants.ts)                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | Calculation    | [src/routes/api/calculate/+server.ts](../../../src/routes/api/calculate/+server.ts), [src/routes/calculate/+page.svelte](../../../src/routes/calculate/+page.svelte)                                                                                                                                                                                                                                                                                                                                                                              |
+| Fetching       | [src/lib/server/blueskyClient.ts](../../../src/lib/server/blueskyClient.ts) (`getFeedByYear`, `getLikesByYear`), [src/lib/server/calculateWrapped.ts](../../../src/lib/server/calculateWrapped.ts) (days and hours)                                                                                                                                                                                                                                                                                                                               |
 | 2025 edition   | [src/routes/2025/[handle]/](../../../src/routes/2025/[handle]/), [src/lib/components/slides/](../../../src/lib/components/slides/), [src/lib/components/Slide.svelte](../../../src/lib/components/Slide.svelte), [src/lib/components/ProgressBar.svelte](../../../src/lib/components/ProgressBar.svelte), [src/lib/components/OG.svelte](../../../src/lib/components/OG.svelte), [src/lib/components/Butterfly.svelte](../../../src/lib/components/Butterfly.svelte), [src/lib/components/Cloud.svelte](../../../src/lib/components/Cloud.svelte) |
 | Site pages     | [src/routes/+page.svelte](../../../src/routes/+page.svelte), [src/routes/+error.svelte](../../../src/routes/+error.svelte), [src/routes/error/+page.server.ts](../../../src/routes/error/+page.server.ts), [src/routes/terms-of-service/+page.svelte](../../../src/routes/terms-of-service/+page.svelte), [src/routes/privacy-policy/+page.svelte](../../../src/routes/privacy-policy/+page.svelte), [src/routes/+layout.svelte](../../../src/routes/+layout.svelte)                                                                              |
 | Share images   | [src/routes/og.png/+server.ts](../../../src/routes/og.png/+server.ts), [src/routes/2025/[handle]/og.png/+server.ts](../../../src/routes/2025/[handle]/og.png/+server.ts)                                                                                                                                                                                                                                                                                                                                                                          |
@@ -46,7 +48,7 @@ Launch the 2026 edition of Sky Wrapped with the new design: home, calculating sc
 
 - **One folder per edition (option A).** Each edition owns its route folder and its components: `src/routes/2025/` with `src/lib/components/2025/`, `src/routes/2026/` with `src/lib/components/2026/`. An edition's files are frozen once the next one launches, so a change to 2026 can never alter a 2025 link. The cost, two copies of the slide navigation, is accepted. Primitives shared today (`Avatar*`, `Badge`, `Button`, `Input`, `AspectRatio`, `Progress`) stay where they are and are not changed by this plan; 2026 builds its own where its design differs.
 - **The database needs nothing.** Rows are already keyed by year, so 2025 rows stay readable as 2025 and new rows are written as 2026.
-- **The switch comes as soon as the slides are done.** Every push to `main` deploys, so phases 3–5 add 2026 pages nobody reaches from the home page; phase 6 flips `CURRENT_YEAR`, the home page and the calculating screen in one commit. The share images (phase 7) and the other pages (phase 8) follow, each safe on its own; until phase 7, `/2026/<handle>` uses the site's `/og.png` as its `og:image`.
+- **The switch comes as soon as the slides are done.** Every push to `main` deploys, so phases 3, 5 and 6 add 2026 pages nobody reaches from the home page (phase 4 fixes the counting); phase 7 flips `CURRENT_YEAR`, the home page and the calculating screen in one commit. The share images (phase 8) and the other pages (phase 9) follow, each safe on its own; until phase 8, `/2026/<handle>` uses the site's `/og.png` as its `og:image`.
 - **Each edition pins its year** in `src/routes/<year>/edition.ts`, exporting `EDITION_YEAR`; only `/api/calculate` reads `CURRENT_YEAR`.
 - **2025 helpers stay untouched.** The 2026 download is its own function, `src/lib/components/2026/downloadSlide.ts`, built on `isExternalUrl`, `waitForImages` and `addWatermark`, which `src/lib/utils.ts` exports without changing them. It keeps the "skywrapped.app" watermark so people seeing a shared image learn the domain.
 - **Backgrounds share one stylesheet.** `@property` rules are global in CSS, so `src/lib/components/2026/backgrounds.css`, imported once by the root layout, holds them with the keyframes; the `Rings`, `Liquid` and `Tunnel` components only set their colours.
@@ -65,7 +67,7 @@ Launch the 2026 edition of Sky Wrapped with the new design: home, calculating sc
 
 - **Pages:** `/2025/[handle]` unchanged. `/2026/[handle]` new. `/`, `/calculate`, the 404 and error pages, `/terms-of-service` and `/privacy-policy` change design only. `/calculate` sends people to `/2026/<handle>` instead of `/2025/<handle>`. The home form action is unchanged (field `handle`, same errors).
 - **Server endpoints:** `/api/calculate` builds the current year (2026 after phase 7); its SSE events (`step`, `message`, `progress`, `done`, `error`) are unchanged.
-- **Share images:** `/2025/[handle]/og.png` unchanged. `/2026/[handle]/og.png` new, 1200×628. `/og.png` changes design in phase 7, same size.
+- **Share images:** `/2025/[handle]/og.png` unchanged. `/2026/[handle]/og.png` new, 1200×628. `/og.png` changes design in phase 8, same size.
 - **Stored `Wrapped` shape, database, OAuth surface, environment variables:** no change.
 
 ## Open questions and risks
@@ -73,14 +75,15 @@ Launch the 2026 edition of Sky Wrapped with the new design: home, calculating sc
 | #   | Question or risk                                                                                                                                                                                                                                                         | Source          | Affects | Status                                                                                     |
 | --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------- | ------- | ------------------------------------------------------------------------------------------ |
 | 1   | `html-to-image` and the moving backgrounds: the capture may freeze the rings mid-animation or drop the blur. Fonts are self-hosted, so they embed. Fallback: pause the animations during capture; if the blur is lost, swap in a still background image for the capture. | Planning, audit | Phase 3 | Resolved: pausing is enough; downloads of slides 1–3 keep rings, blur and liquid (phase 3) |
-| 2   | Satori (the share images) has no `filter: blur` and limited gradients. Fallback: draw the rings once as an image in `static/` and use it as the share image's background.                                                                                                | Planning, audit | Phase 7 | Open                                                                                       |
+| 2   | Satori (the share images) has no `filter: blur` and limited gradients. Fallback: draw the rings once as an image in `static/` and use it as the share image's background.                                                                                                | Planning, audit | Phase 8 | Open                                                                                       |
 | 3   | `@property` animations need Safari 16.4+ and Firefox 128+; older browsers show still rings, which is acceptable.                                                                                                                                                         | Planning        | Phase 3 | Resolved                                                                                   |
 | 4   | Tablet widths and short screens: covered by B13 (desktop card from 768 px, card height fits the window).                                                                                                                                                                 | Planning, audit | Phase 3 | Resolved                                                                                   |
-| 5   | The 404, error and legal pages: drawn on the canvas under "Other pages" (audit).                                                                                                                                                                                         | User request    | Phase 8 | Resolved                                                                                   |
+| 5   | The 404, error and legal pages: drawn on the canvas under "Other pages" (audit).                                                                                                                                                                                         | User request    | Phase 9 | Resolved                                                                                   |
 | 6   | Motion on phones: blurred layers bigger than the screen repaint every frame. Check on a real mid-range phone; fallback is less blur and fewer rings on small screens.                                                                                                    | Audit           | Phase 3 | Resolved: smooth on the user's phone (phase 3)                                             |
 | 7   | A Wrapped made in early December misses the rest of the month until recalculated after 24 hours, as in 2025.                                                                                                                                                             | Audit           | —       | Deferred: existing behaviour, outside this plan                                            |
 | 8   | Time and day stats are in the server's UTC, as in 2025.                                                                                                                                                                                                                  | Audit           | —       | Deferred: existing behaviour, outside this plan                                            |
-| 9   | "Share this slide" shares the `/2026/<handle>` link; 2025 had no per-slide share, only a link on the last slide.                                                                                                                                                         | Phase 3         | Phase 5 | Resolved: it shares the slide image (user, 2026-12-03); B15, phase 5                       |
+| 9   | "Share this slide" shares the `/2026/<handle>` link; 2025 had no per-slide share, only a link on the last slide.                                                                                                                                                         | Phase 3         | Phase 6 | Resolved: it shares the slide image (user, 2026-12-03); B15, phase 6                       |
+| 10  | Counting stops early: the year's posts and likes are dated by the post, not by when the person acted, so a repost or like of an older post ends the scan. Found in phase 3: the user's local 2025 Wrapped counted 0 posts.                                               | Phase 3         | Phase 4 | Resolved: phase 4 added (user, 2026-12-03)                                                 |
 
 ## Phase 1: Rename YEAR to CURRENT_YEAR ✅
 
@@ -147,7 +150,28 @@ Launch the 2026 edition of Sky Wrapped with the new design: home, calculating sc
 - [x] `pnpm run qa` and the unit tests pass; `pnpm run build` passes (new dependencies).
 - [x] `/2025/<handle>` still matches phase 2's screenshots: rerun of phase 2's script, identical except slide 8, which already differed between phase 2's two baselines.
 
-## Phase 4: Add 2026 slides 4–8
+## Phase 4: Count the year by when the person acted
+
+**Description:** `getFeedByYear` and `getLikesByYear` (`src/lib/server/blueskyClient.ts`) date each item by the post's `indexedAt` and stop at the first one before the year, so a repost or like of an older post ends the scan early. The user's 2025 Wrapped, calculated on 2026-12-02, counted 0 posts, replies, reposts, quotes and likes because a repost of a 2024 post sits among their 2026 items. For 2026 the scan would stop at the first repost of anything from 2025 or earlier, so most Wrappeds would come out short. Date each item by the person's own action, stop only when their own actions reach an earlier year, and date days and hours the same way. No change to the stored `Wrapped` shape, the slides or the database; safe to push on its own, so Wrappeds recalculated after it count correctly.
+
+**Checks:**
+
+- [ ] Unit test (B16): a pure function that dates a feed item by the person's action (a post by its record's `createdAt`, through `getSortAtTimestamp`; a repost by its reason's `indexedAt`) and picks a page's items for the year, saying whether to stop. Pages with a repost of a 2024 post among 2026 items, items from the next year, and an item at New Year (UTC): the year's items, and no stop before the person's own actions reach an earlier year. Vitest, written first.
+- [ ] Unit test (B16): the same for likes, dated by the like record's `createdAt`.
+- [ ] Unit test (B16): `calculateWrapped` counts a repost and a like on the day they were made, not on the liked or reposted post's day; existing tests updated where they relied on the old dating.
+- [ ] Manual check (B16): delete the local `wrapped` rows, sign in at `http://127.0.0.1:5173` (`/calculate` builds 2025 until phase 7): the user's 2025 Wrapped counts posts, replies, reposts and likes. Then copy it to 2026 again with phase 3's `INSERT` for phases 5 and 6.
+
+**To-do:**
+
+- [ ] Write the tests, then the dating and cut-off functions next to `blueskyClient.ts`, and use them in `getFeedByYear`.
+- [ ] Fetch likes from the account's like records (`com.atproto.repo.listRecords`, collection `app.bsky.feed.like`, newest first) for their `createdAt`, and the liked posts with `getPosts` in batches of 25, so `getLikesByYear` returns the year's likes with their dates.
+- [ ] In `calculateWrapped`, date days and hours by the action (post, repost or like), instead of the post's `indexedAt` or a like's `feedContext`.
+
+**Verify:**
+
+- [ ] `pnpm run qa` and the unit tests pass.
+
+## Phase 5: Add 2026 slides 4–8
 
 > Design: [Sky Wrapped 2026](https://claude.ai/artifact/GHAcapMp8btc2uDV6VRDL2), slides 4–8
 
@@ -169,7 +193,7 @@ Launch the 2026 edition of Sky Wrapped with the new design: home, calculating sc
 
 - [ ] `pnpm run qa` and the unit tests pass.
 
-## Phase 5: Add 2026 slides 9–13
+## Phase 6: Add 2026 slides 9–13
 
 > Design: [Sky Wrapped 2026](https://claude.ai/artifact/GHAcapMp8btc2uDV6VRDL2), slides 9–13
 
@@ -195,7 +219,7 @@ Launch the 2026 edition of Sky Wrapped with the new design: home, calculating sc
 
 - [ ] `pnpm run qa` and the unit tests pass.
 
-## Phase 6: Launch 2026
+## Phase 7: Launch 2026
 
 > Design: [Sky Wrapped 2026](https://claude.ai/artifact/GHAcapMp8btc2uDV6VRDL2), artboards "Home — phone", "Home — desktop", "Calculating — phone"
 
@@ -220,7 +244,7 @@ Launch the 2026 edition of Sky Wrapped with the new design: home, calculating sc
 - [ ] `pnpm run qa` and the unit tests pass; `pnpm run build` passes.
 - [ ] `rg --hidden '/2025/' src` finds only the 2025 edition's own files.
 
-## Phase 7: Add the 2026 share images
+## Phase 8: Add the 2026 share images
 
 > Design: [Sky Wrapped 2026](https://claude.ai/artifact/GHAcapMp8btc2uDV6VRDL2), artboard "Share image"
 
@@ -240,7 +264,7 @@ Launch the 2026 edition of Sky Wrapped with the new design: home, calculating sc
 
 - [ ] `pnpm run qa` passes, and `pnpm run build` passes (Netlify bundling of the og renderer).
 
-## Phase 8: Redesign the 404, error and legal pages
+## Phase 9: Redesign the 404, error and legal pages
 
 > Design: [Sky Wrapped 2026](https://claude.ai/artifact/GHAcapMp8btc2uDV6VRDL2), "Other pages": 404 (phone, desktop), error (phone), Terms layout
 
@@ -263,4 +287,4 @@ Launch the 2026 edition of Sky Wrapped with the new design: home, calculating sc
 
 ## Next step
 
-Phase 4: add 2026 slides 4–8. Run `/execute-plan .agents/plans/wrapped-2026`.
+Phase 4: count the year by when the person acted. Run `/execute-plan .agents/plans/wrapped-2026`.
