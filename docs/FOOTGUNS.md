@@ -104,3 +104,25 @@ During the SvelteKit 3 migration this missed `src/routes/.well-known/jwks.json/+
 ```sh
 rg -l --hidden '\$lib/' src
 ```
+
+## Nixery doesn't have every nixpkgs package
+
+The Tangled workflows build their image from `nixery.tangled.sh`, whose package set lags nixpkgs: a name that exists on search.nixos.org can be missing there, and the whole pipeline fails at the image pull before any step runs.
+
+**Wrong**
+
+```yaml
+dependencies:
+  nixpkgs:
+    - pnpm_12
+```
+
+`Could not find Nix packages: [pnpm_12]`, and nothing deploys.
+
+**Right**
+
+Check a package exists on Nixery before adding it to a workflow; a 200 means it does:
+
+```sh
+curl -s -o /dev/null -w '%{http_code}\n' https://nixery.tangled.sh/v2/<package>/manifests/latest
+```

@@ -48,6 +48,8 @@ A push to `main` runs `.tangled/workflows/deploy.yml`: QA, build, `db:migrate` a
 
 CI runs in Nixery images, which have no pnpm 12 and can't run pnpm's glibc build, so each workflow starts with `bin/install-ci-pnpm`: it installs pnpm's static musl build, at the version in `packageManager` in `package.json`, into `$HOME/.local/pnpm`, and later steps put that on `PATH`. The pnpm version therefore lives in two places, `.prototools` for local use and `packageManager` for CI: change both together.
 
+To test a workflow change before pushing, run its steps in a throwaway container from the same image: `docker run --rm -v "$PWD":/work -w /work nixery.tangled.sh/<the workflow's nixpkgs, joined by />/bash/coreutils/curl/gnutar/gzip bash -c '<steps>'`, with the workflow's `environment` passed as `-e` flags.
+
 ## Svelte MCP
 
 The Svelte MCP server is configured in `.mcp.json` (Claude Code) and `.cursor/mcp.json` (Cursor). When its tools are available (`list-sections`, `get-documentation`, `svelte-autofixer`), look up Svelte 5 and SvelteKit APIs with them, and run `svelte-autofixer` on every Svelte file you write until it reports no issues. Offer `playground-link` only for code that is not written to the project.

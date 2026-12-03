@@ -15,6 +15,8 @@ Add an entry when a finding is rejected with a reason that will hold next time. 
 
 **TypeScript is held at 6 and zod at 3, behind their latest majors.** SvelteKit 3 and svelte-check don't accept TypeScript 7 yet, and `src/lib/server/jwk.ts` builds on `@atproto`'s JWK schema, which is zod 3. Move them when those packages do.
 
+**Node is pinned at 24, not the latest.** Netlify functions run Node 22 or 24 only, so `.prototools`, the workflows' `nodejs_24` and `@types/node` stay on 24 to match production. Move them when Netlify offers a newer runtime.
+
 ## Auth
 
 **In development the OAuth `client_id` is `http://localhost?…` while the app runs on `127.0.0.1`.** That is ATProto's loopback client format: the `client_id` host must be `localhost` and the redirect URI must use `127.0.0.1`. (`src/lib/server/auth/client.ts`)
