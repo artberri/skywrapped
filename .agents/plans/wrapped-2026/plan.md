@@ -11,15 +11,15 @@ Launch the 2026 edition of Sky Wrapped with the new design: home, calculating sc
 - **B3.** The home page and the calculating screen show the 2026 design, on phone and desktop. — _proved by:_
 - **B4.** Signing in builds a Wrapped for 2026 and lands on `/2026/<handle>`. — _proved by:_
 - **B5.** A 2026 Wrapped younger than 24 hours is reused instead of recalculated; a 2025 Wrapped never counts as one. — _proved by:_
-- **B6.** `/2026/<handle>` shows the 2026 slides. On a phone a slide fills the screen and taps or swipes move between slides; on desktop the slide sits in a phone-sized card with previous and next buttons, and the arrow keys move too. `/2026/<handle>` for a handle with no 2026 Wrapped answers 404. — _proved by:_
+- **B6.** `/2026/<handle>` shows the 2026 slides. On a phone a slide fills the screen and taps or swipes move between slides; on desktop the slide sits in a phone-sized card with previous and next buttons, and the arrow keys move too. `/2026/<handle>` for a handle with no 2026 Wrapped answers 404. — _proved by:_ manual check (phase 3, slides 1–3): Claude in Playwright-driven Chrome at 390×844, 375×667, 1366×768 and 1440×900, the user on desktop and a real phone; slides 4–13 in phases 4–5.
 - **B7.** A slide with no data is skipped by the same rules as 2025: languages when there are none, hashtags when there are none, emojis below three champions, top post when there is none, crew when there are no connections. When the year has no posts, replies, reposts or quotes, the poster type, best time and activity-by-day slides are skipped too; intro, profile, engagement and outro still show. — _proved by:_
-- **B8.** Slide and page backgrounds move, and stand still when the device asks for reduced motion. — _proved by:_
+- **B8.** Slide and page backgrounds move, and stand still when the device asks for reduced motion. — _proved by:_ manual check (phase 3): reduced motion emulated by Claude and set on the user's phone; motion smooth on the user's phone.
 - **B9.** `/2026/<handle>/og.png` and the site's `/og.png` render the 2026 design: still rings, the title, and for a Wrapped its display name and handle. — _proved by:_
-- **B10.** "Download slide" on a 2026 slide saves an image of that slide with its background, text and avatars, without the navigation buttons, stamped with "skywrapped.app". — _proved by:_
+- **B10.** "Download slide" on a 2026 slide saves an image of that slide with its background, text and avatars, without the navigation buttons, stamped with "skywrapped.app". — _proved by:_ manual check (phase 3, slides 1–3): Claude in Playwright-driven Chrome (images opened), the user on desktop and a real phone; slides 4–13 in phases 4–5.
 - **B11.** The 404 page, the error page (`/error` and any thrown error), the Terms of Service and the Privacy Policy show the 2026 design, with their current text. — _proved by:_
 - **B12.** The share buttons on the last 2026 slide share or copy `/2026/<handle>`, and "Make yours" goes to the home page. — _proved by:_
-- **B13.** Every 2026 slide fits on screen from 375×667 up, and the desktop card fits a 1366×768 window. — _proved by:_
-- **B14.** Counts under 100,000 show exactly ("18,450"); from 100,000 up they show compact ("123K", "1.2M"). Long names, handles and hashtags wrap or end in "…", never past the edge of the slide or the share image. — _proved by:_ counts: `src/lib/components/2026/formatCount.test.ts`, "formatCount shows … exactly / compact"; wrapping: pending manual checks.
+- **B13.** Every 2026 slide fits on screen from 375×667 up, and the desktop card fits a 1366×768 window. — _proved by:_ manual check (phase 3, slides 1–3): Claude in Playwright-driven Chrome at 390×844, 375×667, 1366×768 and 1440×900, the user on desktop and a real phone (overflow measured); slides 4–13 in phases 4–5.
+- **B14.** Counts under 100,000 show exactly ("18,450"); from 100,000 up they show compact ("123K", "1.2M"). Long names, handles and hashtags wrap or end in "…", never past the edge of the slide or the share image. — _proved by:_ counts: `src/lib/components/2026/formatCount.test.ts`, "formatCount shows … exactly / compact"; wrapping: manual check (phase 3, Claude): a 40-character name wraps on the intro slide, 1,234,567 followers shows "1.2M"; hashtags and share image in phases 4 and 7.
 
 ## Context
 
@@ -76,9 +76,10 @@ Launch the 2026 edition of Sky Wrapped with the new design: home, calculating sc
 | 3   | `@property` animations need Safari 16.4+ and Firefox 128+; older browsers show still rings, which is acceptable.                                                                                                                                                         | Planning        | Phase 3 | Resolved                                                                                   |
 | 4   | Tablet widths and short screens: covered by B13 (desktop card from 768 px, card height fits the window).                                                                                                                                                                 | Planning, audit | Phase 3 | Resolved                                                                                   |
 | 5   | The 404, error and legal pages: drawn on the canvas under "Other pages" (audit).                                                                                                                                                                                         | User request    | Phase 8 | Resolved                                                                                   |
-| 6   | Motion on phones: blurred layers bigger than the screen repaint every frame. Check on a real mid-range phone; fallback is less blur and fewer rings on small screens.                                                                                                    | Audit           | Phase 3 | Open                                                                                       |
+| 6   | Motion on phones: blurred layers bigger than the screen repaint every frame. Check on a real mid-range phone; fallback is less blur and fewer rings on small screens.                                                                                                    | Audit           | Phase 3 | Resolved: smooth on the user's phone (phase 3)                                             |
 | 7   | A Wrapped made in early December misses the rest of the month until recalculated after 24 hours, as in 2025.                                                                                                                                                             | Audit           | —       | Deferred: existing behaviour, outside this plan                                            |
 | 8   | Time and day stats are in the server's UTC, as in 2025.                                                                                                                                                                                                                  | Audit           | —       | Deferred: existing behaviour, outside this plan                                            |
+| 9   | "Share this slide" shares the `/2026/<handle>` link (share sheet, or copy). 2025 had no per-slide share, only a link on the last slide. Sharing the slide image instead (Web Share with files, falling back to download and copy link) is proposed but not decided.      | Phase 3         | Phase 5 | Open                                                                                       |
 
 ## Phase 1: Rename YEAR to CURRENT_YEAR ✅
 
@@ -115,7 +116,7 @@ Launch the 2026 edition of Sky Wrapped with the new design: home, calculating sc
 - [x] `pnpm run qa` and the unit tests pass; `pnpm run build` passes (the og route moved imports).
 - [x] Nothing under `src/routes/2025/` imports `CURRENT_YEAR`.
 
-## Phase 3: Add the 2026 slide page with slides 1–3
+## Phase 3: Add the 2026 slide page with slides 1–3 ✅
 
 > Design: [Sky Wrapped 2026](https://claude.ai/artifact/GHAcapMp8btc2uDV6VRDL2), artboards "Slide on desktop" and slides 1–3
 
@@ -124,10 +125,10 @@ Launch the 2026 edition of Sky Wrapped with the new design: home, calculating sc
 **Checks:**
 
 - [x] Unit test (B14): `formatCount` returns "0", "99,999", "100K", "1.2M" and "12M" for 0, 99,999, 100,000, 1,234,567 and 12,345,678. Vitest, written before the function.
-- [ ] Manual check (B6, B13): copy a local 2025 Wrapped to 2026 with `INSERT INTO wrapped (did, handle, year, data) SELECT did, handle, 2026, json_set(data, '$.year', 2026) FROM wrapped WHERE year = 2025;` (Drizzle Studio, `pnpm run db:studio`, or the Turso shell on the local database). Open `/2026/<handle>` at 390×844, 375×667 and in a 1366×768 window: slides fill the phone screen with nothing cut off, taps and swipes move; at 1440×900 and 1366×768 the card is centred, fits the window, and ← → buttons and arrow keys move. `/2026/nobody.example` answers 404.
-- [ ] Manual check (B8): turn on Reduce motion in macOS (Accessibility › Display) or in Chrome DevTools (Rendering › Emulate CSS prefers-reduced-motion): backgrounds stand still. Open the page on a real mid-range phone: the motion is smooth (risk 6).
-- [ ] Manual check (B10): download slides 1–3 and open the images: background, text and avatar present, no navigation buttons, "skywrapped.app" stamped. If not, apply risk 1's fallback.
-- [ ] Manual check (B14): in the copied row set `displayName` to 40 characters and `current.followers` to 1234567; the intro and profile slides wrap or truncate the name and show "1.2M".
+- [x] Manual check (B6, B13): copy a local 2025 Wrapped to 2026 with `INSERT INTO wrapped (did, handle, year, data) SELECT did, handle, 2026, json_set(data, '$.year', 2026) FROM wrapped WHERE year = 2025;` (Drizzle Studio, `pnpm run db:studio`, or the Turso shell on the local database). Open `/2026/<handle>` at 390×844, 375×667 and in a 1366×768 window: slides fill the phone screen with nothing cut off, taps and swipes move; at 1440×900 and 1366×768 the card is centred, fits the window, and ← → buttons and arrow keys move. `/2026/nobody.example` answers 404.
+- [x] Manual check (B8): turn on Reduce motion in macOS (Accessibility › Display) or in Chrome DevTools (Rendering › Emulate CSS prefers-reduced-motion): backgrounds stand still. Open the page on a real mid-range phone: the motion is smooth (risk 6).
+- [x] Manual check (B10): download slides 1–3 and open the images: background, text and avatar present, no navigation buttons, "skywrapped.app" stamped. If not, apply risk 1's fallback.
+- [x] Manual check (B14): in the copied row set `displayName` to 40 characters and `current.followers` to 1234567; the intro and profile slides wrap or truncate the name and show "1.2M".
 
 **To-do:**
 
@@ -259,4 +260,4 @@ Launch the 2026 edition of Sky Wrapped with the new design: home, calculating sc
 
 ## Next step
 
-Phase 3: every to-do is done; the manual checks (B6, B13, B8, B10, B14) wait for the user's confirmation, including the real-phone motion check (risk 6). Claude ran them in emulated Chrome (Playwright) at 390×844, 375×667, 1366×768 and 1440×900: no overflow, taps, swipes, keys and buttons move, reduced motion stops the animations, downloads look right, a 40-character name wraps and 1,234,567 shows "1.2M". Then run `/execute-plan .agents/plans/wrapped-2026`.
+Phase 4: add 2026 slides 4–8. Run `/execute-plan .agents/plans/wrapped-2026`.
